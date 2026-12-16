@@ -49,8 +49,7 @@ That's it. That's the whole trick.
 
 Small detail: TopK happens *before* the softmax. That's why the 2 surviving weights sum to 1 and the losers cost zero compute. And you lose nothing by switching order: a softmax over *all four* scores gives 0.52, 0.09, 0.35, 0.04, and rescaling the top two to sum to 1 gives 0.52 / 0.87 ≈ 0.60 and 0.35 / 0.87 ≈ 0.40. Same answer, TopK-first is just the cheaper way to get there.
 
-### A tiny worked example
-{: .pink}
+<h3 class="pink">A tiny worked example</h3>
  
 Say we have 4 experts, and for one token the router outputs these scores ($$x \cdot W_g$$):
  
@@ -80,7 +79,7 @@ Here's a full MoE layer in plain PyTorch.
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-
+ 
 class Expert(nn.Module):
     """One expert = one SwiGLU feed-forward network."""
     def __init__(self, d, h):
@@ -88,17 +87,17 @@ class Expert(nn.Module):
         self.w1 = nn.Linear(d, h, bias=False)
         self.w2 = nn.Linear(h, d, bias=False)
         self.w3 = nn.Linear(d, h, bias=False)
-
+ 
     def forward(self, x):
         return self.w2(F.silu(self.w1(x)) * self.w3(x))
-
+ 
 class MoE(nn.Module):
     def __init__(self, d=64, h=256, n_experts=8, k=2):
         super().__init__()
         self.router = nn.Linear(d, n_experts, bias=False)
         self.experts = nn.ModuleList(Expert(d, h) for _ in range(n_experts))
         self.k = k
-
+ 
     def forward(self, x):                        # x: (tokens, d)
         logits = self.router(x)                  # (tokens, n_experts)
         top_vals, top_idx = logits.topk(self.k, dim=-1)
