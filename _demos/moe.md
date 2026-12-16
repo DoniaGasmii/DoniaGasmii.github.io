@@ -37,6 +37,8 @@ This is where MoE becomes a sophisticated piece of engineering by separating the
 </div>
 <p class="caption">Figure 1 from Fedus, Zoph &amp; Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Left: more experts, lower loss. Right: MoE reaches the dense model's quality ~7× faster.</p>
 
+**And it scales nicely across GPUs.** MoE sort of add a new layer of possibile parallelism because in a dense model, splitting one huge FFN over many GPUs is difficult to handle. In an MoE it's natural: put **one expert per GPU**, and copy everything else (attention, embeddings) onto every GPU. Each token is shipped to the GPU holding its expert (*dispatch*), processed, and shipped back (*combine*). Want a bigger model? Add GPUs and experts. This **expert parallelism** is how [GShard](https://arxiv.org/abs/2006.16668) reached 600B parameters and Switch 1.6T. The catch: all that shipping takes time, and a popular expert means a busy GPU (more on that in *What can go wrong*).
+
 ## The math (two equations, I promise)
 
 First, the router decides who works:
@@ -140,7 +142,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 - **2024: DeepSeekMoE → DeepSeek-V3** ([DeepSeekMoE](https://arxiv.org/abs/2401.06066), [V3](https://arxiv.org/abs/2412.19437)). Two twists:
   - **Fine-grained experts:** split each expert into many smaller ones, so the router can mix and match much more precisely (more combinations, more specialised experts).
   - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.
-  
+
 ## Cheat sheet (for your exam or interview)
 
 | Term | What it means |
