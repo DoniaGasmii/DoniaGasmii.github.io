@@ -6,6 +6,5 @@ description: Why this site exists.
 
 This is where I write things down while I learn them.
 
-Most posts will be short: one idea, one diagram, a bit of code. If I can't explain it simply, I don't understand it yet.
+Most posts will be short: one idea, one diagram, a bit of code. 
 
-*(TODO: replace this with your own first post.)*
