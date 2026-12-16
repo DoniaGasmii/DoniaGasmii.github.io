@@ -17,7 +17,7 @@ By the end you'll know what a router is, why the "experts" aren't really experts
 
 ![Dense model vs sparse MoE model](/assets/images/moe/moe-diagram.svg)
 
-## The problem: big models are expensive to run
+## The problem (big models are expensive to run)
 
 In the race to dominate AI, [bigger is usually better](https://www.ibm.com/think/insights/are-bigger-language-models-better) (better is relative to the use-case, here we mean companies developing LLMs, for which we've seen that scaling helped bring out reasoning capabilities that help solve complex tasks).
 
@@ -118,7 +118,7 @@ class MoE(nn.Module):
 
 The loop over experts is slow but easy to follow. Real implementations batch all of this on the GPU.
 
-## Plot twist: the experts aren't really experts
+## Plot twist (the experts aren't really experts)
 
 You'd expect one expert for maths, one for code, etc. The Mixtral team checked, and that's not the case:
 
@@ -126,8 +126,10 @@ You'd expect one expert for maths, one for code, etc. The Mixtral team checked, 
 - **Syntax specialists instead.** In Python code, `self` and indentation tokens tend to go to the same experts.
 - **Neighbours stick together.** In deeper layers, consecutive tokens pick the same expert much more often than chance would predict.
 
-## What can go wrong (spoiler: quite a bit)
+## Okay, now let me ruin the hype (what can go wrong)
 
+- **The router learns half-blind.** Picking the top-2 experts is a hard yes/no choice, and you can't backpropagate through a yes/no. The router only gets feedback on the experts it *picked*, never on the ones it skipped ("would expert 2 have done better?"). The fixes are either heuristics (like the [load-balancing loss](/demos/load-balancing/)) or reinforcement learning, which is principled but noisy and unstable.
+- **Worth it at scale, messy everywhere.** MoE really shines when you train across many machines (*multi-node training*): one expert per GPU splits the model naturally. But it adds a lot of moving parts (token shipping, load balancing, capacity limits, instabilities) that a dense model simply doesn't have. If you're training something small, a dense model is usually the saner choice.
 - **Expert collapse.** The router falls in love with 1 or 2 experts early on. They get all the tokens, so they get better, so they get even more tokens. The rest never learn anything. The usual fix is an extra [load-balancing loss](/demos/load-balancing/) that penalises uneven usage.
 - **Traffic jams across GPUs.** Experts often live on different GPUs. If everyone wants the same expert, that GPU becomes the bottleneck. [Load balancing](/demos/load-balancing/) helps on average, but real systems also cap how many tokens an expert can take (the capacity factor), or use smarter GPU kernels that handle uneven loads without dropping tokens. 
 - **Memory doesn't shrink.** MoE saves compute, not memory. All 47B parameters still have to fit somewhere.
@@ -138,7 +140,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 
 - **2017: the original** ([Shazeer et al.](https://arxiv.org/abs/1701.06538)). The first big sparsely-gated MoE layer, slotted between LSTM layers. Same core idea: a router picks a few experts per token.
 - **2021: Switch Transformer** ([Fedus et al.](https://arxiv.org/abs/2101.03961)). Pushed it to the extreme: **one** expert per token (top-1) and up to 2048 experts. Cheaper, but each token relies on a single expert. Also gave us the [load-balancing loss](/demos/load-balancing/) most MoEs still use.
-- **2024: Mixtral** (this post). The tamed version: 8 experts, top-2, in every layer, with open weights.
+- **2024: Mixtral** (the paper that inspired this post). The tamed version: 8 experts, top-2, in every layer, with open weights.
 - **2024: DeepSeekMoE → DeepSeek-V3** ([DeepSeekMoE](https://arxiv.org/abs/2401.06066), [V3](https://arxiv.org/abs/2412.19437)). Two twists:
   - **Fine-grained experts:** split each expert into many smaller ones, so the router can mix and match much more precisely (more combinations, more specialised experts).
   - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.
