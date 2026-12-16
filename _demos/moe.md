@@ -127,17 +127,20 @@ You'd expect one expert for maths, one for code, etc. The Mixtral team checked, 
 ## What can go wrong (spoiler: quite a bit)
 
 - **Expert collapse.** The router falls in love with 1 or 2 experts early on. They get all the tokens, so they get better, so they get even more tokens. The rest never learn anything. The usual fix is an extra [load-balancing loss](/demos/load-balancing/) that penalises uneven usage.
-- **Traffic jams across GPUs.** Experts often live on different GPUs. If everyone wants the same expert, that GPU becomes the bottleneck.
+- **Traffic jams across GPUs.** Experts often live on different GPUs. If everyone wants the same expert, that GPU becomes the bottleneck. [Load balancing](/demos/load-balancing/) helps on average, but real systems also cap how many tokens an expert can take (the capacity factor), or use smarter GPU kernels that handle uneven loads without dropping tokens. 
 - **Memory doesn't shrink.** MoE saves compute, not memory. All 47B parameters still have to fit somewhere.
 
-## Where MoEs went next
+## A short family tree
 
-Mixtral wasn't the first MoE, and it definitely wasn't the last. A few ideas worth knowing by name:
+Mixtral wasn't the first MoE, and it definitely wasn't the last:
 
-- **Top-1 routing** (Switch Transformer): one expert per token. Even cheaper, a bit riskier.
-- **Capacity factor and token dropping**: each expert gets a fixed number of slots, and tokens that don't fit get skipped.
-- **Fine-grained and shared experts** (DeepSeekMoE): many small experts, plus a few that every token always uses.
-
+- **2017: the original** ([Shazeer et al.](https://arxiv.org/abs/1701.06538)). The first big sparsely-gated MoE layer, slotted between LSTM layers. Same core idea: a router picks a few experts per token.
+- **2021: Switch Transformer** ([Fedus et al.](https://arxiv.org/abs/2101.03961)). Pushed it to the extreme: **one** expert per token (top-1) and up to 2048 experts. Cheaper, but each token relies on a single expert. Also gave us the [load-balancing loss](/demos/load-balancing/) most MoEs still use.
+- **2024: Mixtral** (this post). The tamed version: 8 experts, top-2, in every layer, with open weights.
+- **2024: DeepSeekMoE → DeepSeek-V3** ([DeepSeekMoE](https://arxiv.org/abs/2401.06066), [V3](https://arxiv.org/abs/2412.19437)). Two twists:
+  - **Fine-grained experts:** split each expert into many smaller ones, so the router can mix and match much more precisely (more combinations, more specialised experts).
+  - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.
+  
 ## Cheat sheet (for your exam or interview)
 
 | Term | What it means |
