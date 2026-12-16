@@ -4,7 +4,7 @@ date: 2026-12-16
 description: Router, experts, top-2, and why the experts aren't really experts.
 ---
 
-Imagine having a model with, let's say, 671 billion parameters that, for every token it reads, only selects 37 billion. That's DeepSeek-v3, which was built on an MoE architecture. An MoE selectively chooses which "expert" parameters to use for each token, which can cut the per-token cost while preserving or even improving performance.
+Imagine having a model with, let's say, 671 billion parameters that, for every token it reads, only selects 37 billion. That's [DeepSeek-V3](https://arxiv.org/abs/2412.19437), which was built on an MoE architecture., which was built on an MoE architecture. An MoE selectively chooses which "expert" parameters to use for each token, which can cut the per-token cost while preserving or even improving performance.
 
 By the end you'll know what a router is, why the "experts" aren't really experts, and you'll have built a tiny MoE yourself.
 
