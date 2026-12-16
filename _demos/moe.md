@@ -17,6 +17,8 @@ Code is here: [github.com/DoniaGasmii/MoE-from-scratch](https://github.com/Donia
 - You get the knowledge of a big model with the per-token compute of a small one. The catch: every expert still has to sit in memory.
 - Plot twist: the experts don't specialise by topic. They specialise by things like syntax and token type.
 
+![Dense model vs sparse MoE model](/assets/images/moe/moe-diagram.svg)
+
 ## The problem: big models are expensive to run
 
 In the race to dominate AI, bigger is usually better (better is relative to the use-case, here we mean companies developing LLMs, for which we've seen that scaling helped bring out reasoning capabilities that help solve complex tasks).
@@ -25,7 +27,13 @@ However, scaling a normal "dense" model, where every token works on every single
 
 This is where MoE becomes a sophisticated piece of engineering by separating the two. You can grow the total parameter count, while keeping the cost per token fixed. In other words, you can increase the # of experts w/o affecting FLOPs.
 
-![Dense model vs sparse MoE model](/assets/images/moe-diagram.svg)
+**Quick note: does it actually work?** Yes. In [Switch Transformers](https://arxiv.org/abs/2101.03961) (Google, 2021), every model below costs the same compute per token; only the number of experts changes. Loss keeps dropping as experts are added, and the sparse models reach the dense model's quality up to 7× faster. Notice the diminishing returns, though: 1→16 experts helps a lot, 128→256 much less.
+
+![Same compute per token, more experts, lower loss](/assets/images/moe/switch-scaling.png)
+<p class="caption">Figure 1 (left) from Fedus, Zoph & Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+
+![Same compute per token, MoE learns faster](/assets/images/moe/switch-speed.png)
+<p class="caption">Figure 1 (right) from Fedus, Zoph & Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 
 ## The math, gently (two equations, I promise)
 
