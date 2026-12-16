@@ -10,9 +10,9 @@ goatcounter: ""
 # Copy these 4 values from giscus.app. Leave repo_id empty to turn off.
 giscus:
   repo: "DoniaGasmii/DoniaGasmii.github.io"
-  repo_id: ""
+  repo_id: "R_kgDOWVjtaA"
   category: "Announcements"
-  category_id: ""
+  category_id: "DIC_kwDOWVjtaM4DNnyA"
 # ------------------------------------
 
 markdown: kramdown

@@ -8,7 +8,7 @@ title: about
 
 # hi, i'm donia.
 
-Master's student in data science at EPFL, minor in cyber security. Starting a PhD in AI safety in September 2027.
+Master's student in data science at EPFL, minor in cyber security. 
 
 </div>
 </div>
@@ -22,12 +22,12 @@ I like research, explaining things simply, and building things that do some good
 
 - **SICPA**: advanced technologies intern · 2026–now
 - **Johnson Electric**: data science & AI intern · 2026
-- **EPFL, Distributed Computing Lab**: research project on LLM uncertainty · 2025–26
-- **EPFL, Environmental Computational Science and Earth Observation Lab × swisstopo**: research assistant, satellite imagery · 2025–26
-- **Raven Intelligent Systems × EPFL, Distributed Intelligent Systems and Algorithms Lab**: computer vision intern · 2024–25
-- **EPFL, AI Lab**: bachelor thesis on continual RL · 2024
+- **EPFL, DCL**: research project on LLM uncertainty · 2025–26
+- **EPFL, ECEO × swisstopo**: research assistant, satellite imagery · 2025–26
+- **EPFL, DISAL × Raven Intelligent Systems**: computer vision intern · 2024–25
+- **EPFL, LIA**: bachelor thesis on continual RL · 2024
 
-I also teach: TA at EPFL and HEC-UNIL, and a free data science workshop for young women with Star Girls Africa.
+I also teach: TA at EPFL and HEC-UNIL courses, coding and Maths workshops for kids at EPFL and a free data science workshop for young women with Star Girls Africa.
 
 ## elsewhere
 

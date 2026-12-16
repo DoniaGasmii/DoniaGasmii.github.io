@@ -1,14 +1,12 @@
 ---
-title: Mixture of Experts, explained like you're cramming the night before
+title: Mixture of Experts
 date: 2026-12-16
 description: Router, experts, top-2, and why the experts aren't really experts.
 ---
 
-Imagine having a model with, let's say, 671 billion parameters that, for every token it reads, only selects 37 billion of them to use. That's DeepSeek-v3, which was built on an MoE architecture. An MoE selectively chooses which "expert" parameters to use for each token, which can cut the per-token cost while preserving or even improving performance.
+Imagine having a model with, let's say, 671 billion parameters that, for every token it reads, only selects 37 billion. That's DeepSeek-v3, which was built on an MoE architecture. An MoE selectively chooses which "expert" parameters to use for each token, which can cut the per-token cost while preserving or even improving performance.
 
 By the end you'll know what a router is, why the "experts" aren't really experts, and you'll have built a tiny MoE yourself.
-
-Code is here: [github.com/DoniaGasmii/MoE-from-scratch](https://github.com/DoniaGasmii/MoE-from-scratch)
 
 ## TL;DR (for gen z)
 
@@ -21,13 +19,13 @@ Code is here: [github.com/DoniaGasmii/MoE-from-scratch](https://github.com/Donia
 
 ## The problem: big models are expensive to run
 
-In the race to dominate AI, bigger is usually better (better is relative to the use-case, here we mean companies developing LLMs, for which we've seen that scaling helped bring out reasoning capabilities that help solve complex tasks).
+In the race to dominate AI, [bigger is usually better](https://www.ibm.com/think/insights/are-bigger-language-models-better) (better is relative to the use-case, here we mean companies developing LLMs, for which we've seen that scaling helped bring out reasoning capabilities that help solve complex tasks).
 
 However, scaling a normal "dense" model, where every token works on every single parameter is problematic. Double the parameters and you roughly double the compute per token. Sadly, nature does not know infinity, so infinite compute is not a thing.
 
 This is where MoE becomes a sophisticated piece of engineering by separating the two. You can grow the total parameter count, while keeping the cost per token fixed. In other words, you can increase the # of experts w/o affecting FLOPs.
 
-**Quick note: does it actually work?** Yes. In [Switch Transformers](https://arxiv.org/abs/2101.03961) (Google, 2021), every model below costs the same compute per token; only the number of experts changes. Loss keeps dropping as experts are added, and the sparse models reach the dense model's quality up to 7× faster. Notice the diminishing returns, though: 1→16 experts helps a lot, 128→256 much less.
+**Fast forward to: does it actually work?** Yes. In [Switch Transformers](https://arxiv.org/abs/2101.03961) (Google, 2021), every model below costs the same compute per token; only the number of experts changes. Loss keeps dropping as experts are added, and the sparse models reach the dense model's quality up to 7× faster. Notice the diminishing returns, though: 1→16 experts helps a lot, 128→256 much less.
 
 ![Same compute per token, more experts, lower loss](/assets/images/moe/switch-scaling.png)
 <p class="caption">Figure 1 (left) from Fedus, Zoph & Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
@@ -35,7 +33,7 @@ This is where MoE becomes a sophisticated piece of engineering by separating the
 ![Same compute per token, MoE learns faster](/assets/images/moe/switch-speed.png)
 <p class="caption">Figure 1 (right) from Fedus, Zoph & Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
 
-## The math, gently (two equations, I promise)
+## The math (two equations, I promise)
 
 First, the router decides who works:
 
@@ -49,13 +47,34 @@ $$y = \sum_{i=1}^{8} G(x)_i \cdot \mathrm{Expert}_i(x)$$
 
 That's it. That's the whole trick.
 
-Small detail that matters: TopK happens *before* the softmax. That's why the 2 surviving weights sum to 1 and the losers cost zero compute.
+Small detail: TopK happens *before* the softmax. That's why the 2 surviving weights sum to 1 and the losers cost zero compute. And you lose nothing by switching order: a softmax over *all four* scores gives 0.52, 0.09, 0.35, 0.04, and rescaling the top two to sum to 1 gives 0.52 / 0.87 ≈ 0.60 and 0.35 / 0.87 ≈ 0.40. Same answer, TopK-first is just the cheaper way to get there.
 
-*[TODO: a tiny worked example with 4 experts and made-up scores, e.g. [2.1, 0.3, 1.7, -0.5].]*
+### A tiny worked example
+{: .pink}
+ 
+Say we have 4 experts, and for one token the router outputs these scores ($$x \cdot W_g$$):
+ 
+| Expert | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| Score | 2.1 | 0.3 | 1.7 | −0.5 |
+ 
+**Step 1: TopK (k = 2).** Keep the two highest scores, experts 1 and 3. The others become $$-\infty$$:
+ 
+$$[\,2.1,\; -\infty,\; 1.7,\; -\infty\,]$$
+ 
+**Step 2: Softmax.** Since $$e^{-\infty} = 0$$, only the two survivors share the weight:
+ 
+$$G_1 = \frac{e^{2.1}}{e^{2.1} + e^{1.7}} = \frac{8.17}{8.17 + 5.47} \approx 0.60 \qquad G_3 \approx 0.40$$
+ 
+**Step 3: Mix.** Only experts 1 and 3 run on this token:
+ 
+$$y = 0.60 \cdot \mathrm{Expert}_1(x) + 0.40 \cdot \mathrm{Expert}_3(x)$$
+ 
+Experts 2 and 4 cost exactly nothing for this token. With 4 experts and k = 2, that's half the FFN compute; with Mixtral's 8 experts, a quarter.
 
 ## Build one yourself (about 30 lines)
 
-Here's a full MoE layer in plain PyTorch. No magic kernels, just readable code.
+Here's a full MoE layer in plain PyTorch.
 
 ```python
 import torch
@@ -93,8 +112,6 @@ class MoE(nn.Module):
 ```
 
 The loop over experts is slow but easy to follow. Real implementations batch all of this on the GPU.
-
-Runnable version with tests and a training script: [MoE-from-scratch](https://github.com/DoniaGasmii/MoE-from-scratch).
 
 ## Plot twist: the experts aren't really experts
 
@@ -146,10 +163,10 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last. A few ideas wor
 - [DeepSeekMoE](https://arxiv.org/abs/2401.06066) (2024). Fine-grained and shared experts.
 - [MoE-from-scratch](https://github.com/DoniaGasmii/MoE-from-scratch): my repo with the code from this post.
 
-## That's it, you survived
+## That's it hihi
 
 If you only remember one sentence: an MoE is a router plus a bunch of feed-forward networks, and only a couple of them run for each token.
 
 Everything else (load balancing, GPU juggling, fancy routing) is engineering to make that one idea work at scale.
 
-Found a mistake, have a question, or made a better meme? *[TODO: LinkedIn / GitHub / contact]*
+Found a mistake or have a question? Leave a comment below or find me on [LinkedIn](https://www.linkedin.com/in/donia-epfl/) or [GitHub](https://github.com/DoniaGasmii).

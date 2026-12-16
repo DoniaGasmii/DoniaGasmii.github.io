@@ -78,3 +78,24 @@ footer { color: var(--muted); font-size: 12.5px; padding-top: 40px; padding-bott
 .intro > :first-child { flex: 0 0 130px; margin: 0; }
 @media (max-width: 520px) { .intro { flex-direction: column; align-items: flex-start; } }
 blockquote .caption { display: block; text-align: left; margin-top: 2px; }
+
+/* code colours (GitHub Pages tags the code; these lines colour it) */
+.highlight .k, .highlight .kn, .highlight .kd, .highlight .kc, .highlight .ow { color: #c03f6b; }  /* keywords: def, class, import, in */
+.highlight .nf, .highlight .nc { color: #111; font-weight: 700; }                                  /* function & class names */
+.highlight .s, .highlight .s1, .highlight .s2, .highlight .sd { color: #3f7d4f; }                 /* strings & docstrings */
+.highlight .c, .highlight .c1, .highlight .cm { color: #9a9a9a; font-style: italic; }             /* comments */
+.highlight .mi, .highlight .mf { color: #b35c00; }                                                /* numbers */
+.highlight .bp, .highlight .nb { color: #6f42c1; }                                                /* self, built-ins */
+
+.pink { color: #d6618a; }  /* readable pink for text */
+
+/* search box on blog / demos */
+#search { width: 100%; font: inherit; font-size: 14px; padding: 8px 10px; margin: 4px 0 20px;
+  border: 1px solid var(--line); border-radius: 4px; outline: none; background: #fff; color: var(--text); }
+#search:focus { border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink-soft); }
+
+/* two images side by side (stacks on phones) */
+.side-by-side { display: flex; gap: 16px; align-items: flex-start; margin: 16px 0; }
+.side-by-side figure { flex: 1; margin: 0; }
+.side-by-side img { width: 100%; margin: 0 0 6px; }
+@media (max-width: 600px) { .side-by-side { flex-direction: column; } }

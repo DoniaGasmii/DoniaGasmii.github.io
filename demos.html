@@ -1,17 +1,33 @@
 ---
-layout: default
 title: demos
 nav: demos
 permalink: /demos/
+layout: default
 ---
 <h1>demos</h1>
-<p class="meta">short explainers of ML ideas, with diagrams and tiny code.</p>
-<ul class="list">
+<p class="meta">short explainers of ML (and sometimes security) ideas, with diagrams and tiny code. Great if you're cramming the night before 😉.</p>
+<input id="search" type="search" placeholder="search, e.g. experts" autocomplete="off">
+<ul class="list" id="items">
 {% assign demos = site.demos | sort: "date" | reverse %}
 {% for p in demos %}
-  <li><span class="date">{{ p.date | date: "%Y-%m-%d" }}</span><a href="{{ p.url | relative_url }}">{{ p.title }}</a>
+  <li data-search="{{ p.title | append: ' ' | append: p.description | append: ' ' | append: p.content | strip_html | strip_newlines | downcase | escape }}"><span class="date">{{ p.date | date: "%Y-%m-%d" }}</span><a href="{{ p.url | relative_url }}">{{ p.title }}</a>
   {% if p.description %}<span class="desc">{{ p.description }}</span>{% endif %}</li>
 {% else %}
   <li class="meta">nothing here yet.</li>
 {% endfor %}
 </ul>
+<p class="meta" id="none" hidden>nothing matches that, yet.</p>
+<script>
+  const box = document.getElementById("search");
+  const items = document.querySelectorAll("#items li[data-search]");
+  box.addEventListener("input", () => {
+    const words = box.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    let shown = 0;
+    items.forEach(li => {
+      const hit = words.every(w => li.dataset.search.includes(w));
+      li.hidden = !hit;
+      if (hit) shown++;
+    });
+    document.getElementById("none").hidden = shown > 0;
+  });
+</script>
