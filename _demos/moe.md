@@ -143,7 +143,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 - **2024: Mixtral** (the paper that inspired this post). The tamed version: 8 experts, top-2, in every layer, with open weights.
 - **2024: DeepSeekMoE → DeepSeek-V3** ([DeepSeekMoE](https://arxiv.org/abs/2401.06066), [V3](https://arxiv.org/abs/2412.19437)). Two twists:
 
-  <img src="/assets/images/memes/beter-meme.png" alt="Your idea is good, but it can be better" class="meme">
+  <img src="/assets/images/memes/better-meme.png" alt="Your idea is good, but it can be better" class="meme">
 
   - **Fine-grained experts:** split each expert into many smaller ones, so the router can mix and match much more precisely (more combinations, more specialised experts).
   - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.- **2025: Llama 4** (Meta). After three dense generations, Llama switched to MoE: Scout and Maverick both use 17B active parameters per token, out of 109B and 400B total.
