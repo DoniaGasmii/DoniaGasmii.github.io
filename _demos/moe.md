@@ -27,11 +27,15 @@ This is where MoE becomes a sophisticated piece of engineering by separating the
 
 **Fast forward to: does it actually work?** Yes. In [Switch Transformers](https://arxiv.org/abs/2101.03961) (Google, 2021), every model below costs the same compute per token; only the number of experts changes. Loss keeps dropping as experts are added, and the sparse models reach the dense model's quality up to 7× faster. Notice the diminishing returns, though: 1→16 experts helps a lot, 128→256 much less.
 
-![Same compute per token, more experts, lower loss](/assets/images/moe/switch-scaling.png)
-<p class="caption">Figure 1 (left) from Fedus, Zoph & Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-
-![Same compute per token, MoE learns faster](/assets/images/moe/switch-speed.png)
-<p class="caption">Figure 1 (right) from Fedus, Zoph & Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+<div class="side-by-side">
+  <figure>
+    <img src="/assets/images/moe/switch-scaling.png" alt="Same compute per token, more experts, lower loss">
+  </figure>
+  <figure>
+    <img src="/assets/images/moe/switch-speed.png" alt="Same compute per token, MoE learns faster">
+  </figure>
+</div>
+<p class="caption">Figure 1 from Fedus, Zoph &amp; Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Left: more experts, lower loss. Right: MoE reaches the dense model's quality ~7× faster.</p>
 
 ## The math (two equations, I promise)
 
@@ -50,7 +54,7 @@ That's it. That's the whole trick.
 Small detail: TopK happens *before* the softmax. That's why the 2 surviving weights sum to 1 and the losers cost zero compute. And you lose nothing by switching order: a softmax over *all four* scores gives 0.52, 0.09, 0.35, 0.04, and rescaling the top two to sum to 1 gives 0.52 / 0.87 ≈ 0.60 and 0.35 / 0.87 ≈ 0.40. Same answer, TopK-first is just the cheaper way to get there.
 
 <h3 class="pink">A tiny worked example</h3>
- 
+
 Say we have 4 experts, and for one token the router outputs these scores ($$x \cdot W_g$$):
  
 | Expert | 1 | 2 | 3 | 4 |
@@ -114,15 +118,11 @@ The loop over experts is slow but easy to follow. Real implementations batch all
 
 ## Plot twist: the experts aren't really experts
 
-You'd expect one expert for maths, one for code, one for poetry. The Mixtral team checked, and nope:
+You'd expect one expert for maths, one for code, etc. The Mixtral team checked, and that's not the case:
 
 - **No topic specialists.** Expert usage looks about the same on ArXiv papers, PubMed abstracts and philosophy texts.
 - **Syntax specialists instead.** In Python code, `self` and indentation tokens tend to go to the same experts.
 - **Neighbours stick together.** In deeper layers, consecutive tokens pick the same expert much more often than chance would predict.
-
-So "expert 3 is the maths expert" is a lovely story. It's also mostly wrong.
-
-*[TODO: if you reproduce this on the tiny model in your repo, put your own plot here.]*
 
 ## What can go wrong (spoiler: quite a bit)
 
