@@ -146,7 +146,9 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
   <img src="/assets/images/memes/better-meme.webp" alt="Your idea is good, but it can be better" class="meme">
 
   - **Fine-grained experts:** split each expert into many smaller ones, so the router can mix and match much more precisely (more combinations, more specialised experts).
-  - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.- **2025: Llama 4** (Meta). After three dense generations, Llama switched to MoE: Scout and Maverick both use 17B active parameters per token, out of 109B and 400B total.
+  - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.
+  
+- **2025: Llama 4** (Meta). After three dense generations, Llama switched to MoE: Scout and Maverick both use 17B active parameters per token, out of 109B and 400B total.
 
 ## Cheat sheet (for your exam or interview)
 
