@@ -37,7 +37,7 @@ This is where MoE becomes a sophisticated piece of engineering by separating the
 </div>
 <p class="caption">Figure 1 from Fedus, Zoph &amp; Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Left: more experts, lower loss. Right: MoE reaches the dense model's quality ~7× faster.</p>
 
-**And it scales nicely across GPUs.** MoE sort of add a new layer of possibile parallelism because in a dense model, splitting one huge FFN over many GPUs is difficult to handle. In an MoE it's natural: put **one expert per GPU**, and copy everything else (attention, embeddings) onto every GPU. Each token is shipped to the GPU holding its expert (*dispatch*), processed, and shipped back (*combine*). Want a bigger model? Add GPUs and experts. This **expert parallelism** is how [GShard](https://arxiv.org/abs/2006.16668) reached 600B parameters and Switch 1.6T. The catch: all that shipping takes time, and a popular expert means a busy GPU (more on that in *What can go wrong*).
+**And it scales nicely across GPUs.** MoE sort of adds a new layer of possibile parallelism because in a dense model, splitting one huge FFN over many GPUs is difficult to handle. In an MoE it's natural: put **one expert per GPU**, and copy everything else (attention, embeddings) onto every GPU. Each token is shipped to the GPU holding its expert (*dispatch*), processed, and shipped back (*combine*). Want a bigger model? Add GPUs and experts. This **expert parallelism** is how [GShard](https://arxiv.org/abs/2006.16668) reached 600B parameters and Switch 1.6T. The catch: all that shipping takes time, and a popular expert means a busy GPU (more on that in *What can go wrong*).
 
 ## The math (two equations, I promise)
 
@@ -129,11 +129,15 @@ You'd expect one expert for maths, one for code, etc. The Mixtral team checked, 
 
 ## Okay, now let me ruin the hype (what can go wrong)
 
-- **The router learns half-blind.** Picking the top-2 experts is a hard yes/no choice, and you can't backpropagate through a yes/no. The router only gets feedback on the experts it *picked*, never on the ones it skipped ("would expert 2 have done better?"). The fixes are either heuristics (like the [load-balancing loss](/demos/load-balancing/)) or reinforcement learning, which is principled but noisy and unstable.
-- **Worth it at scale, messy everywhere.** MoE really shines when you train across many machines (*multi-node training*): one expert per GPU splits the model naturally. But it adds a lot of moving parts (token shipping, load balancing, capacity limits, instabilities) that a dense model simply doesn't have. If you're training something small, a dense model is usually the saner choice.
 - **Expert collapse.** The router falls in love with 1 or 2 experts early on. They get all the tokens, so they get better, so they get even more tokens. The rest never learn anything. The usual fix is an extra [load-balancing loss](/demos/load-balancing/) that penalises uneven usage.
+
+- **The router learns half-blind.** Picking the top-2 experts is a hard yes/no choice, and you can't backpropagate through a yes/no. The router only gets feedback on the experts it *picked*, never on the ones it skipped ("would expert 2 have done better?"). The fixes are either heuristics (like the [load-balancing loss](/demos/load-balancing/)) or reinforcement learning, which is principled but noisy and unstable.
+
 - **Traffic jams across GPUs.** Experts often live on different GPUs. If everyone wants the same expert, that GPU becomes the bottleneck. [Load balancing](/demos/load-balancing/) helps on average, but real systems also cap how many tokens an expert can take (the capacity factor), or use smarter GPU kernels that handle uneven loads without dropping tokens. 
-- **Memory doesn't shrink.** MoE saves compute, not memory. All 47B parameters still have to fit somewhere.
+
+- **Memory doesn't shrink.** MoE saves compute, not memory. All the parameters (47B for Mixtral, 671B for DeepSeek-V3) still have to fit somewhere.
+
+- **Worth it at scale, messy everywhere.** MoE really shines when you train across many machines (*multi-node training*): one expert per GPU splits the model naturally. But it adds a lot of moving parts (token shipping, load balancing, capacity limits, instabilities) that a dense model simply doesn't have. If you're training something small, a dense model is usually the saner choice.
 
 ## A short family tree
 
@@ -159,7 +163,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 | Router (gate) | A tiny linear layer that scores the experts for each token. |
 | Top-k | How many experts each token uses (2 in Mixtral). |
 | Sparse vs dense | Sparse: only some weights run per token. Dense: all of them do. |
-| Total vs active parameters | Everything stored (about 47B) vs what one token actually uses (about 13B). |
+| Total vs active parameters | Everything stored (about 47B, for Mixtral) vs what one token actually uses (about 13B). |
 | [Load-balancing loss](/demos/load-balancing/) | An extra loss that stops the router from playing favourites. 
 | Expert parallelism | Putting different experts on different GPUs. |
 | Capacity factor | How many tokens one expert can take before the extras are dropped. |
@@ -177,5 +181,3 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 If you only remember one sentence: **an MoE is a router plus a bunch of feed-forward networks, and only a couple of them run for each token.**
 
 Everything else (load balancing, GPU juggling, fancy routing) is engineering to make that one idea work at scale.
-
-Found a mistake or have a question? Leave a comment below or find me on [LinkedIn](https://www.linkedin.com/in/donia-epfl/) or [GitHub](https://github.com/DoniaGasmii).
