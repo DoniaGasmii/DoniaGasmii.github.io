@@ -142,9 +142,11 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 - **2021: Switch Transformer** ([Fedus et al.](https://arxiv.org/abs/2101.03961)). Pushed it to the extreme: **one** expert per token (top-1) and up to 2048 experts. Cheaper, but each token relies on a single expert. Also gave us the [load-balancing loss](/demos/load-balancing/) most MoEs still use.
 - **2024: Mixtral** (the paper that inspired this post). The tamed version: 8 experts, top-2, in every layer, with open weights.
 - **2024: DeepSeekMoE → DeepSeek-V3** ([DeepSeekMoE](https://arxiv.org/abs/2401.06066), [V3](https://arxiv.org/abs/2412.19437)). Two twists:
+
+  <img src="/assets/images/memes/beter-meme.png" alt="Your idea is good, but it can be better" class="meme">
+
   - **Fine-grained experts:** split each expert into many smaller ones, so the router can mix and match much more precisely (more combinations, more specialised experts).
-  - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.
-- **2025: Llama 4** (Meta). After three dense generations, Llama switched to MoE: Scout and Maverick both use 17B active parameters per token, out of 109B and 400B total.
+  - **Shared experts:** a few experts that *every* token always uses, so common knowledge (grammar, frequent words) lives there once instead of being copied into every expert.- **2025: Llama 4** (Meta). After three dense generations, Llama switched to MoE: Scout and Maverick both use 17B active parameters per token, out of 109B and 400B total.
 
 ## Cheat sheet (for your exam or interview)
 
@@ -163,10 +165,9 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 
 - [Stanford CS336, Lecture 4: Mixture of experts](https://www.youtube.com/watch?v=LPv1KfUXLCo) (Spring 2025). The best 80 minutes you'll spend on this topic.
 - [Mixtral of Experts](https://arxiv.org/abs/2401.04088) (Mistral AI, 2024). Short, readable, and the main source of what I wrote (you should check this to make sure I'm not hallucinating).
-- [Outrageously Large Neural Networks](https://arxiv.org/abs/1701.06538) (Shazeer et al., 2017). Where the modern MoE layer started.
+- [Outrageously Large Neural Networks](https://arxiv.org/abs/1701.06538) (Shazeer et al., 2017). The OG, where the modern MoE layer started.
 - [Switch Transformers](https://arxiv.org/abs/2101.03961) (Fedus et al., 2021). Top-1 routing and the load-balancing loss.
 - [DeepSeekMoE](https://arxiv.org/abs/2401.06066) (2024). Fine-grained and shared experts.
-- [MoE-from-scratch](https://github.com/DoniaGasmii/MoE-from-scratch): my repo with the code from this post.
 
 ## That's it hihi
 

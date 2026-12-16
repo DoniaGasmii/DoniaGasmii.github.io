@@ -99,3 +99,5 @@ blockquote .caption { display: block; text-align: left; margin-top: 2px; }
 .side-by-side figure { flex: 1; margin: 0; }
 .side-by-side img { width: 100%; margin: 0 0 6px; }
 @media (max-width: 600px) { .side-by-side { flex-direction: column; } }
+
+.meme { width: 260px; margin: 10px 0 14px; border-radius: 6px; }
