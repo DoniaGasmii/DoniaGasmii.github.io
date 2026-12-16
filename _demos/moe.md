@@ -162,7 +162,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last:
 ## Where to go next
 
 - [Stanford CS336, Lecture 4: Mixture of experts](https://www.youtube.com/watch?v=LPv1KfUXLCo) (Spring 2025). The best 80 minutes you'll spend on this topic.
-- [Mixtral of Experts](https://arxiv.org/abs/2401.04088) (Mistral AI, 2024). Short, readable, and the source of the plot twist above.
+- [Mixtral of Experts](https://arxiv.org/abs/2401.04088) (Mistral AI, 2024). Short, readable, and the main source of what I wrote (you should check this to make sure I'm not hallucinating).
 - [Outrageously Large Neural Networks](https://arxiv.org/abs/1701.06538) (Shazeer et al., 2017). Where the modern MoE layer started.
 - [Switch Transformers](https://arxiv.org/abs/2101.03961) (Fedus et al., 2021). Top-1 routing and the load-balancing loss.
 - [DeepSeekMoE](https://arxiv.org/abs/2401.06066) (2024). Fine-grained and shared experts.
