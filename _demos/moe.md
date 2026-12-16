@@ -126,7 +126,7 @@ You'd expect one expert for maths, one for code, etc. The Mixtral team checked, 
 
 ## What can go wrong (spoiler: quite a bit)
 
-- **Expert collapse.** The router falls in love with 1 or 2 experts early on. They get all the tokens, so they get better, so they get even more tokens. The rest never learn anything. The usual fix is an extra "load-balancing" loss that penalises uneven usage.
+- **Expert collapse.** The router falls in love with 1 or 2 experts early on. They get all the tokens, so they get better, so they get even more tokens. The rest never learn anything. The usual fix is an extra [load-balancing loss](/demos/load-balancing/) that penalises uneven usage.
 - **Traffic jams across GPUs.** Experts often live on different GPUs. If everyone wants the same expert, that GPU becomes the bottleneck.
 - **Memory doesn't shrink.** MoE saves compute, not memory. All 47B parameters still have to fit somewhere.
 
@@ -138,9 +138,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last. A few ideas wor
 - **Capacity factor and token dropping**: each expert gets a fixed number of slots, and tokens that don't fit get skipped.
 - **Fine-grained and shared experts** (DeepSeekMoE): many small experts, plus a few that every token always uses.
 
-*[TODO: add the recent MoE models you want to mention, and check their current numbers.]*
-
-## Cheat sheet (screenshot this before your exam or interview)
+## Cheat sheet (for your exam or interview)
 
 | Term | What it means |
 | --- | --- |
@@ -149,7 +147,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last. A few ideas wor
 | Top-k | How many experts each token uses (2 in Mixtral). |
 | Sparse vs dense | Sparse: only some weights run per token. Dense: all of them do. |
 | Total vs active parameters | Everything stored (about 47B) vs what one token actually uses (about 13B). |
-| Load-balancing loss | An extra loss that stops the router from playing favourites. |
+| [Load-balancing loss](/demos/load-balancing/) | An extra loss that stops the router from playing favourites. 
 | Expert parallelism | Putting different experts on different GPUs. |
 | Capacity factor | How many tokens one expert can take before the extras are dropped. |
 
@@ -164,7 +162,7 @@ Mixtral wasn't the first MoE, and it definitely wasn't the last. A few ideas wor
 
 ## That's it hihi
 
-If you only remember one sentence: an MoE is a router plus a bunch of feed-forward networks, and only a couple of them run for each token.
+If you only remember one sentence: **an MoE is a router plus a bunch of feed-forward networks, and only a couple of them run for each token.**
 
 Everything else (load balancing, GPU juggling, fancy routing) is engineering to make that one idea work at scale.
 
