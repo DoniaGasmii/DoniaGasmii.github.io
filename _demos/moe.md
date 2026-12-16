@@ -53,8 +53,6 @@ $$y = \sum_{i=1}^{8} G(x)_i \cdot \mathrm{Expert}_i(x)$$
 
 That's it. That's the whole trick.
 
-Small detail: TopK happens *before* the softmax. That's why the 2 surviving weights sum to 1 and the losers cost zero compute. And you lose nothing by switching order: a softmax over *all four* scores gives 0.52, 0.09, 0.35, 0.04, and rescaling the top two to sum to 1 gives 0.52 / 0.87 ≈ 0.60 and 0.35 / 0.87 ≈ 0.40. Same answer, TopK-first is just the cheaper way to get there.
-
 <h3 class="pink">A tiny worked example</h3>
 
 Say we have 4 experts, and for one token the router outputs these scores ($$x \cdot W_g$$):
@@ -76,6 +74,9 @@ $$G_1 = \frac{e^{2.1}}{e^{2.1} + e^{1.7}} = \frac{8.17}{8.17 + 5.47} \approx 0.6
 $$y = 0.60 \cdot \mathrm{Expert}_1(x) + 0.40 \cdot \mathrm{Expert}_3(x)$$
  
 Experts 2 and 4 cost exactly nothing for this token. With 4 experts and k = 2, that's half the FFN compute; with Mixtral's 8 experts, a quarter.
+
+**Small detail:** TopK happens *before* the softmax. That's why the 2 surviving weights sum to 1 and the losers cost zero compute. And you lose nothing by switching order: a softmax over *all four* scores gives 0.52, 0.09, 0.35, 0.04, and rescaling the top two to sum to 1 gives 0.52 / 0.87 ≈ 0.60 and 0.35 / 0.87 ≈ 0.40. Same answer, TopK-first is just the cheaper way to get there.
+
 
 ## Build one yourself (about 30 lines)
 
