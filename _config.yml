@@ -1,0 +1,41 @@
+# ---- site settings: edit these ----
+title: donia gasmi
+footer: "© 2026 Donia Gasmi · made with plain html"
+
+# Visitor stats (GoatCounter). Leave empty to turn off.
+# Your code is the name you pick at goatcounter.com, e.g. "doniagasmi".
+goatcounter: ""
+
+# Reactions + comments under posts (giscus, uses GitHub Discussions).
+# Copy these 4 values from giscus.app. Leave repo_id empty to turn off.
+giscus:
+  repo: "DoniaGasmii/DoniaGasmii.github.io"
+  repo_id: ""
+  category: "Announcements"
+  category_id: ""
+# ------------------------------------
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  math_engine: mathjax   # turns $$...$$ into \( \) / \[ \], which KaTeX then draws
+
+collections:
+  demos:
+    output: true
+    permalink: /demos/:name/
+
+permalink: /blog/:title/
+
+defaults:
+  - scope: { type: posts }
+    values: { layout: post }
+  - scope: { type: demos }
+    values: { layout: post }
+
+  - scope: { path: "index.md" }
+    values: { layout: default, nav: about }
+  - scope: { path: "papers.md" }
+    values: { layout: default, nav: papers, permalink: /papers/ }
+
+exclude: [README.md, .pages.yml]

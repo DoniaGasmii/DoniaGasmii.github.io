@@ -1,0 +1,17 @@
+---
+layout: default
+title: demos
+nav: demos
+permalink: /demos/
+---
+<h1>demos</h1>
+<p class="meta">short explainers of ML ideas, with diagrams and tiny code.</p>
+<ul class="list">
+{% assign demos = site.demos | sort: "date" | reverse %}
+{% for p in demos %}
+  <li><span class="date">{{ p.date | date: "%Y-%m-%d" }}</span><a href="{{ p.url | relative_url }}">{{ p.title }}</a>
+  {% if p.description %}<span class="desc">{{ p.description }}</span>{% endif %}</li>
+{% else %}
+  <li class="meta">nothing here yet.</li>
+{% endfor %}
+</ul>

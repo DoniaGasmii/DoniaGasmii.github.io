@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% if page.title %}{{ page.title }} · {% endif %}{{ site.title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+</head>
+<body>
+{% assign nav = page.nav | default: page.collection | default: "" %}
+{% if nav == "posts" %}{% assign nav = "blog" %}{% endif %}
+<header>
+  <div class="name"><a href="{{ '/' | relative_url }}">{{ site.title }}</a></div>
+  <nav>
+    <a href="{{ '/' | relative_url }}"{% if nav == "about" %} class="active"{% endif %}>about</a>
+    <a href="{{ '/papers/' | relative_url }}"{% if nav == "papers" %} class="active"{% endif %}>papers</a>
+    <a href="{{ '/blog/' | relative_url }}"{% if nav == "blog" %} class="active"{% endif %}>blog</a>
+    <a href="{{ '/demos/' | relative_url }}"{% if nav == "demos" %} class="active"{% endif %}>demos</a>
+  </nav>
+  <hr>
+</header>
+<main>
+{{ content }}
+</main>
+<footer><hr>{{ site.footer }}</footer>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body, {delimiters: [
+    {left: '\\[', right: '\\]', display: true},
+    {left: '\\(', right: '\\)', display: false},
+    {left: '$$', right: '$$', display: true}]});"></script>
+{% if site.goatcounter != "" %}
+<script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+{% endif %}
+</body>
+</html>
