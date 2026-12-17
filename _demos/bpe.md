@@ -37,11 +37,12 @@ Instead of guessing how to split words, BPE starts with individual characters (o
 
 ## The algorithm (pseudocode)
 
+
 ```python
 def bpe_train(text, vocab_size):
     tokens ← text split into bytes             # 256 possible values
-    vocab  ← {all 256 bytes}
-    merges ← empty ordered list
+    vocab  ← {all 256 bytes}                   # WHICH pieces exist (to decode)
+    merges ← empty ordered list                # HOW to cut text (to encode)
  
     while len(vocab) < vocab_size:
         counts ← count every adjacent pair (a, b) in tokens
@@ -54,7 +55,7 @@ def bpe_train(text, vocab_size):
     return merges
 ```
  
-The output is an **ordered list of merges**. That list *is* the tokenizer.
+The output is an **ordered list of merges**. That list *is* the tokenizer. Why return the merges and not the vocab? Because the same text can often be cut in several ways with the same pieces: "hugs" could be `hug + s` or `h + ug + s` or `h + u + g + s`. Replaying the merges in order always gives the split the model saw in training, and the vocab can be rebuilt from the merges anyway (256 bytes, plus `a + b` for each merge).
 
 <h3 class="pink">A tiny worked example</h3>
 
