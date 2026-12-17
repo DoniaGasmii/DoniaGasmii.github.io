@@ -1,5 +1,5 @@
 ---
-title: BPE tokenization, from scratch
+title: BPE tokenization
 date: 2026-12-17
 description: How byte-pair encoding builds a vocabulary, a worked example, a 40-line implementation and interview questions.
 ---
