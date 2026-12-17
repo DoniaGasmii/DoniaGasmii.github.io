@@ -38,31 +38,47 @@ One query, three keys, $$d_k = 4$$ (so $$\sqrt{d_k} = 2$$). Say the dot products
 Without the scaling, the softmax of $$[4, 2, 0]$$ would be $$[0.87, 0.12, 0.02]$$: already much spikier, and it gets worse as $$d_k$$ grows.
 
 ## Multi-head attention
-
-One attention pattern is limiting: a token might want to look at the previous word (grammar) and at a noun far back (meaning) at the same time. So instead of one big attention, we run **h smaller ones in parallel**.
-
+ 
+**Why one head isn't enough.** With one head, each token gets *one* set of attention weights: one row of the matrix above, one way of looking at the sentence. But a token often needs several things at once. In "the cat sat on the mat because *it* was tired", the word *it* needs to find the noun it refers to (*cat*) and also the verb next to it (*was*). A single softmax has to squeeze both into one blend of weights.
+ 
+**The fix: several smaller attentions in parallel.** Instead of one attention with $$d_k = D$$, we run $$h$$ attentions (**heads**), each with $$d_k = D/h$$. We write this per-head size $$d_\text{head} = D/h$$.
+ 
 ![Multi-head attention: split, attend, concatenate, project](/assets/images/attention/multi-head.svg)
-
-- Split the model width $$D$$ into $$h$$ heads of size $$d_\text{head} = D/h$$ (GPT-2 small: 12 heads × 64 = 768).
-- Each head has its own $$W_Q, W_K, W_V$$, so each learns its own idea of "relevant".
-- Each head runs the formula above on its own, the outputs are concatenated back to (L, D), and a final matrix $$W_O$$ mixes them:
-
-$$\mathrm{MultiHead}(X) = \mathrm{Concat}(\text{head}_1, \dots, \text{head}_h)\,W_O$$
-
-Same cost as one head of width $$D$$, but $$h$$ different attention patterns. In code it's just a reshape: (B, L, D) → (B, h, L, $$d_\text{head}$$), attention, and back.
-
+ 
+Step by step, for an input $$X$$ of shape (L, D):
+ 
+1. **Project, per head.** Head $$i$$ has its own matrices $$W_Q^{(i)}, W_K^{(i)}, W_V^{(i)}$$ of shape ($$D$$, $$d_\text{head}$$). So it gets its own $$Q, K, V$$, each (L, $$d_\text{head}$$), and learns its own idea of "relevant".
+2. **Attend, per head.** Each head runs the exact formula above on its own: its own (L, L) attention weights, its own output of shape (L, $$d_\text{head}$$).
+3. **Concatenate.** Put the $$h$$ outputs side by side: $$h \times d_\text{head} = D$$ columns, so we're back to (L, D).
+4. **Mix with $$W_O$$.** After concatenation, each block of columns only contains information from one head. A final learned matrix $$W_O$$ of shape (D, D) mixes them together.
+ 
+$$\mathrm{MultiHead}(X) = \mathrm{Concat}(\text{head}_1, \dots, \text{head}_h)\,W_O, \qquad \text{head}_i = \mathrm{Attention}(XW_Q^{(i)}, XW_K^{(i)}, XW_V^{(i)})$$
+ 
+**It costs the same as one head.** $$h$$ heads of width $$D/h$$ use the same number of parameters and multiplications for the projections as one head of width $$D$$: we don't add width, we split it. GPT-2 small: $$D = 768$$, $$h = 12$$, so $$d_\text{head} = 64$$. (The one extra cost: each head has its own (L, L) score matrix.)
+ 
+**In code, no loop over heads.** All heads are computed at once. One big $$W_Q$$ of shape (D, D) is just the $$h$$ per-head matrices placed side by side, so $$XW_Q$$ gives all heads' queries in one multiplication. Then a reshape separates them, with $$B$$ the batch size:
+ 
+(B, L, D) → (B, L, h, $$d_\text{head}$$) → transpose → (B, h, L, $$d_\text{head}$$)
+ 
+Attention then runs on every head in parallel (the head dimension acts like a second batch dimension), and the reverse transpose + reshape gives (B, L, D) back before $$W_O$$.
+ 
 ## The KV cache
-
-When generating token 101, the keys and values of tokens 1 to 100 are the same as they were at step 100 (causal mask: the past never sees the future). So store them, and only compute $$q, k, v$$ for the **new** token. Each step then costs $$O(L)$$ instead of $$O(L^2)$$.
-
+ 
+An LLM generates text one token at a time. As before, $$L$$ is the number of tokens in the sequence: here, everything so far (prompt + tokens already generated). Say $$L = 100$$ and we're generating token 101.
+ 
+**The keys and values of tokens 1 to 100 haven't changed since the previous step.** Because of the causal mask, a token's $$k$$ and $$v$$ depend only on itself and the tokens *before* it. Adding a new token at the end never changes them. So store them, and only compute $$q, k, v$$ for the **new** token.
+ 
+- **Without a cache:** recompute everything for all $$L$$ tokens: $$L$$ queries × $$L$$ keys, so $$O(L^2)$$ work per generated token.
+- **With a cache:** 1 new query × $$L$$ cached keys, so $$O(L)$$ work per generated token.
+ 
 ![KV cache: past keys and values are reused, only the new token is computed](/assets/images/attention/kv-cache.svg)
-
-The price is memory. Per token, the cache stores $$2 \times n_\text{layers} \times d$$ numbers. For Llama 2 7B (32 layers, d = 4096) in fp16: $$2 \times 32 \times 4096 \times 2$$ bytes ≈ **0.5 MB per token**, so a 4096-token chat is 2 GB, for one user. This is why bigger models share keys and values across heads: **multi-query attention** (1 K/V head for all query heads) and **grouped-query attention** (GQA, a few K/V heads; Llama 2 70B uses 8).
-
+ 
+The price is memory. Per token, the cache stores $$2 \times n_\text{layers} \times D$$ numbers (a key and a value of size $$D$$ per layer). For Llama 2 7B (32 layers, D = 4096) in fp16: $$2 \times 32 \times 4096 \times 2$$ bytes ≈ **0.5 MB per token**, so a 4096-token chat is 2 GB, for one user. This is why bigger models share keys and values across heads: **multi-query attention** (1 K/V head for all query heads) and **grouped-query attention** (GQA, a few K/V heads; Llama 2 70B uses 8).
+ 
 ## Cost, in one line
-
-Attention is $$O(L^2 \cdot d)$$ in time and $$O(L^2)$$ in memory for the score matrix. Double the context, quadruple the attention cost. [FlashAttention](https://arxiv.org/abs/2205.14135) doesn't change the maths, it just never writes the (L, L) matrix to slow GPU memory, computing the softmax block by block.
-
+ 
+For a sequence of $$L$$ tokens of width $$D$$, attention is $$O(L^2 \cdot D)$$ in time and $$O(L^2)$$ in memory for the score matrix. Double the context, quadruple the attention cost. [FlashAttention](https://arxiv.org/abs/2205.14135) doesn't change the maths, it just never writes the (L, L) matrix to slow GPU memory, computing the softmax block by block.
+ 
 ## Practice: TorchCode
 
 For the code, instead of a snippet here, I recommend **[TorchCode](https://github.com/duoan/TorchCode)** by [duoan](https://github.com/duoan): "LeetCode for PyTorch".
