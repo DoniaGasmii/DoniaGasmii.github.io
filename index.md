@@ -13,7 +13,7 @@ Master's student in data science at EPFL, minor in cyber security.
 </div>
 </div>
 
-I like research, explaining things simply, and building things that do some good.
+I like research and building things that do good.
 
 > Remember your humanity, and forget the rest.
 > <span class="caption">— Russell–Einstein Manifesto, 1955</span>
