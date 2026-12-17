@@ -1,5 +1,5 @@
 ---
-title: BPE tokenization
+title: BPE tokenization, from scratch
 date: 2026-12-17
 description: How byte-pair encoding builds a vocabulary, a worked example, a 40-line implementation and interview questions.
 ---
@@ -35,9 +35,7 @@ Tokenization needs a rule for how to split the text. **Byte-Pair Encoding (BPE)*
 
 Instead of guessing how to split words, BPE starts with individual characters (or bytes) and repeatedly merges the most frequent adjacent pair of tokens, until the vocabulary reaches the size you want. This creates a smart balance: common words stay whole (e.g. `"the"`), while rare or complex words are broken into meaningful subwords (e.g. `"token"` + `"ization"`).
 
-**Why is nothing ever unknown?** The vocabulary is the 256 base bytes **plus** every token created by a merge along the way, so the small pieces never disappear. An unseen word just gets split into smaller known pieces, down to single bytes if needed.
-
-**Byte-level BPE.** If the base vocabulary were characters, an emoji or a Chinese character never seen in training would be unknown. GPT-2's fix: start from the **256 bytes** of UTF-8. Any string is a sequence of bytes, so any string can be encoded, and merges build up from there. That's why GPT-2's vocabulary is 50,257 = 256 bytes + 50,000 merges + 1 end-of-text token.
+**Why is nothing ever unknown? (byte-level BPE)** Modern BPE (since GPT-2) starts from the **256 possible bytes** instead of characters. Any text, emoji and Chinese included, is a sequence of bytes, and merges only ever *add* tokens: the vocabulary is the 256 bytes plus every token created along the way. So an unseen word just gets split into smaller known pieces, down to single bytes if needed. (That's also how to read GPT-2's vocabulary size: 50,257 = 256 bytes + 50,000 merges + 1 end-of-text token.)
 
 <h3 class="pink">A tiny worked example</h3>
 
@@ -70,28 +68,7 @@ Notice `p u` was the second most frequent pair at the start, but after `u` got u
 
 ## Building the tokenizer (training)
 
-The algorithm, in pseudocode:
-
-```python
-def bpe_train(text, vocab_size):
-    tokens ← text split into bytes             # 256 possible values
-    vocab  ← {all 256 bytes}                   # WHICH pieces exist (to decode)
-    merges ← empty ordered list                # HOW to cut text (to encode)
-
-    while len(vocab) < vocab_size:
-        counts ← count every adjacent pair (a, b) in tokens
-        (a, b) ← the pair with the highest count
-        new    ← "a followed by b"             # one new token
-        replace every (a, b) in tokens with new
-        add new to vocab
-        append (a, b) → new to merges
-
-    return merges
-```
-
-The output is an **ordered list of merges**. That list *is* the tokenizer. Why return the merges and not the vocab? Because the same text can often be cut in several ways with the same pieces: "hugs" could be `hug + s` or `h + ug + s` or `h + u + g + s`. Replaying the merges in order always gives the split the model saw in training, and the vocab can be rebuilt from the merges anyway (256 bytes, plus `a + b` for each merge).
-
-And in real Python. This is the version to know for interviews: byte-level, with no pre-splitting into words (so it can merge across spaces, unlike production tokenizers).
+This is the version to know for interviews: byte-level, with no pre-splitting into words (so it can merge across spaces, unlike production tokenizers).
 
 ```python
 from collections import Counter
@@ -125,6 +102,8 @@ def train_bpe(text, vocab_size):
         merges[pair] = new_id
     return merges
 ```
+
+The output is an **ordered list of merges**. That list *is* the tokenizer. Why return the merges and not the vocab? Because the same text can often be cut in several ways with the same pieces: "hugs" could be `hug + s` or `h + ug + s` or `h + u + g + s`. Replaying the merges in order always gives the split the model saw in training, and the vocab can be rebuilt from the merges anyway (256 bytes, plus `a + b` for each merge).
 
 ## Using the tokenizer: encoding and decoding
 
