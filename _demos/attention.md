@@ -34,66 +34,6 @@ One query, three keys, $$d_k = 4$$ (so $$\sqrt{d_k} = 2$$). Say the dot products
 
 Without the scaling, the softmax of $$[4, 2, 0]$$ would be $$[0.87, 0.12, 0.02]$$: already much spikier, and it gets worse as $$d_k$$ grows.
 
-## Single-head causal attention in code
-
-```python
-import math, torch
-
-def attention(q, k, v, causal=True):
-    # q, k, v: (..., L, d_head). The "..." can be batch and heads.
-    d = q.shape[-1]
-    scores = q @ k.transpose(-2, -1) / math.sqrt(d)          # (..., Lq, Lk)
-    if causal:
-        Lq, Lk = scores.shape[-2:]
-        # query i sits at absolute position Lk - Lq + i, and may see keys up to there
-        mask = torch.ones(Lq, Lk, dtype=torch.bool).triu(diagonal=Lk - Lq + 1)
-        scores = scores.masked_fill(mask, float("-inf"))
-    # (..., Lq, d_head)
-    return scores.softmax(dim=-1) @ v
-```
-
-The `diagonal=Lk - Lq + 1` looks fussy, but it makes the same function work in two cases: during training (Lq = Lk, a normal triangle) and during generation with a KV cache (Lq = 1 new token, Lk = all tokens so far, nothing to mask). I checked it against PyTorch's `F.scaled_dot_product_attention(q, k, v, is_causal=True)`: identical.
-
-## Multi-head attention
-
-One attention can only compute one kind of weighted average. **Multi-head** attention splits $$d$$ into $$h$$ heads of size $$d/h$$, runs attention in each head independently, and concatenates the results. Same cost as one big head, but each head can specialise (previous token, matching bracket, subject of the verb...).
-
-The whole trick is reshaping:
-
-```python
-import torch.nn as nn
-
-class MultiHeadAttention(nn.Module):
-    def __init__(self, d_model, n_heads):
-        super().__init__()
-        assert d_model % n_heads == 0
-        self.h, self.d_head = n_heads, d_model // n_heads
-        # Q, K, V in one matmul
-        self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
-        self.out = nn.Linear(d_model, d_model, bias=False)
-
-    def forward(self, x, kv_cache=None):
-        B, L, D = x.shape
-        # (B, L, D) each
-        q, k, v = self.qkv(x).split(D, dim=-1)
-        # (B, L, D) -> (B, L, h, d_head) -> (B, h, L, d_head)
-        q, k, v = (t.view(B, L, self.h, self.d_head).transpose(1, 2) for t in (q, k, v))
-        # generation: reuse the past
-        if kv_cache is not None:
-            if "k" in kv_cache:
-                k = torch.cat([kv_cache["k"], k], dim=2)
-                v = torch.cat([kv_cache["v"], v], dim=2)
-            kv_cache["k"], kv_cache["v"] = k, v
-        # (B, h, L, d_head)
-        y = attention(q, k, v, causal=True)
-        # glue the heads back
-        y = y.transpose(1, 2).reshape(B, L, D)
-        return self.out(y)
-```
-
-Checked against `nn.MultiheadAttention` with the same weights: identical outputs.
-
-**Shape gotcha:** after `transpose(1, 2)` the tensor isn't contiguous in memory, so `.view` would crash; `.reshape` copies when needed. A classic "it works on my laptop" moment.
 
 ## The KV cache
 
@@ -106,6 +46,40 @@ The price is memory. Per token, the cache stores $$2 \times n_\text{layers} \tim
 ## Cost, in one line
 
 Attention is $$O(L^2 \cdot d)$$ in time and $$O(L^2)$$ in memory for the score matrix. Double the context, quadruple the attention cost. [FlashAttention](https://arxiv.org/abs/2205.14135) doesn't change the maths, it just never writes the (L, L) matrix to slow GPU memory, computing the softmax block by block.
+
+## Practice: TorchCode
+
+For hands-on practice, this time I didn´t  **[TorchCode](https://github.com/duoan/TorchCode)** by [duoan](https://github.com/duoan): "LeetCode for PyTorch".
+You implement layers and algorithms from scratch in Jupyter notebooks, and an auto-grader checks them
+(`check("attention")` runs the tests, `hint(...)` gives a nudge). Every notebook has an *Open in Colab* badge,
+so there's nothing to install. Reference solutions are in `solutions/`; try not to look until you're done.
+
+### Suggested order for attention / transformer interviews
+
+| Step | Topic | Notebook |
+|---|---|---|
+| 1 | Softmax (numerically stable) | [02_softmax](https://github.com/duoan/TorchCode/blob/main/templates/02_softmax.ipynb) |
+| 2 | Single-head scaled dot-product attention | [05_attention](https://github.com/duoan/TorchCode/blob/main/templates/05_attention.ipynb) |
+| 3 | Causal (masked) attention | [09_causal_attention](https://github.com/duoan/TorchCode/blob/main/templates/09_causal_attention.ipynb) |
+| 4 | Multi-head attention | [06_multihead_attention](https://github.com/duoan/TorchCode/blob/main/templates/06_multihead_attention.ipynb) |
+| 5 | Cross-attention | [23_cross_attention](https://github.com/duoan/TorchCode/blob/main/templates/23_cross_attention.ipynb) |
+| 6 | LayerNorm / RMSNorm | [04_layernorm](https://github.com/duoan/TorchCode/blob/main/templates/04_layernorm.ipynb), [08_rmsnorm](https://github.com/duoan/TorchCode/blob/main/templates/08_rmsnorm.ipynb) |
+| 7 | Full GPT-2 block | [13_gpt2_block](https://github.com/duoan/TorchCode/blob/main/templates/13_gpt2_block.ipynb) |
+| 8 | KV cache | [14_kv_cache](https://github.com/duoan/TorchCode/blob/main/templates/14_kv_cache.ipynb) |
+| 9 | RoPE | [24_rope](https://github.com/duoan/TorchCode/blob/main/templates/24_rope.ipynb) |
+| 10 | GQA, sliding window | [10_gqa](https://github.com/duoan/TorchCode/blob/main/templates/10_gqa.ipynb), [11_sliding_window](https://github.com/duoan/TorchCode/blob/main/templates/11_sliding_window.ipynb) |
+
+**Stretch:** [25_flash_attention](https://github.com/duoan/TorchCode/blob/main/templates/25_flash_attention.ipynb),
+[12_linear_attention](https://github.com/duoan/TorchCode/blob/main/templates/12_linear_attention.ipynb),
+[32_topk_sampling](https://github.com/duoan/TorchCode/blob/main/templates/32_topk_sampling.ipynb).
+
+### Beyond attention
+The repo has 41 problems covering fundamentals (ReLU, cross-entropy, conv2d…), training (Adam, cosine LR,
+gradient accumulation), inference (beam search, speculative decoding), and advanced topics (BPE, INT8
+quantization, LoRA, MoE, DPO/GRPO/PPO losses). It's a good general ML-coding warm-up.
+
+**How to practise:** do each notebook from a blank cell under a timer, saying the tensor shapes out loud,
+then redo it a few days later without hints.
 
 ## Interview exercises
 
@@ -194,6 +168,6 @@ assert torch.allclose(torch.cat(outs, dim=1), mha(x), atol=1e-6)
 
 ## In one sentence
 
-Attention is a softmax-weighted average of values, where the weights come from query–key dot products, scaled by $$\sqrt{d_k}$$ and masked so nobody sees the future.
+Attention is a softmax-weighted average of values, where the weights come from query–key dot products, scaled by $$\sqrt{d_k}$$ and masked so no token sees the future.
 
 ← back to [How LLMs work](/demos/how-llms-work/)
