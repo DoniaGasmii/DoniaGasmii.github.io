@@ -4,7 +4,7 @@ date: 2026-12-17
 description: How byte-pair encoding builds a vocabulary, a worked example, a 40-line implementation and interview exercises.
 ---
 
-*Part of [How LLMs work](/demos/how-llms-work/). Tokenization is the step sometimes skipped, and I don't think there's good tutorials/explanations online.*
+*Part of [How LLMs work](/demos/how-llms-work/). 
 
 ## What is tokenization?
  
@@ -14,7 +14,7 @@ A neural network can't read text, only numbers. **Tokenization** is the very fir
 "the cat sat"  →  tokenizer  →  [1820, 3797, 3290]  →  embeddings  →  transformer  →  next-token id  →  tokenizer  →  " on"
 ```
  
-(Ids are illustrative.) A few things worth knowing from the start:
+A few things worth knowing from the start:
  
 - The tokenizer is **trained separately, before the model**, on a sample of text, and then **frozen**. The model and its tokenizer are a pair: the model learned one vector per id ("id 3797 = cat"). Swap in a new tokenizer where 3797 means "ization", and the model reads "cat" every time it sees "ization". (Adding a few new tokens, like chat special tokens, is fine: they just get new vectors, learned during fine-tuning.)
 
