@@ -17,10 +17,10 @@ This page is the map. Each big idea gets its own deeper page, linked below.
 
 ## TL;DR (for gen z)
 
-- **SFT**: show the model good answers, make it copy them. Teaches the *format*.
-- **RLHF**: humans say "A is better than B", a reward model learns their taste, and RL (usually PPO) pushes the model towards high reward. Teaches *taste*.
-- **DPO**: same goal as RLHF, but a clever bit of maths removes the reward model and the RL. It's just a loss on (prompt, chosen, rejected) triples.
-- **RLVR + GRPO**: on problems you can *check* (maths, code), skip human taste: reward = 1 if the answer is right. GRPO compares a group of answers to the same question instead of training a critic. This is how [DeepSeek-R1](/demos/deepseek-r1/) learned to reason.
+- **SFT**: fine-tune the weights on (prompt, good answer) pairs with the usual next-token loss. Teaches the *format* and the behaviour sticks after training.
+- **RLHF**: humans compare two answers and pick the better one. A reward model learns to predict their choice, then RL (usually PPO) updates the LLM to get high scores from it, while staying close to the original model. Aligns the answers with human *preferences*.
+- **DPO**: same preference data, same goal, but no reward model and no RL. It trains directly on (prompt, chosen, rejected) triples, making the chosen answer more likely and the rejected one less likely.
+- **RLVR + GRPO**: for problems with a checkable answer (maths, code), the reward comes from a program instead of humans: 1 if the answer is right, 0 if not. GRPO samples several answers to the same question and pushes up those that beat the group's average. This is how [DeepSeek-R1](/demos/deepseek-r1/) learned to reason.
 - **Distillation**: once a big model reasons well, let a small model copy its outputs. Cheap and annoyingly effective.
 
 ![The post-training pipeline](/assets/images/post-training/pipeline.svg)
