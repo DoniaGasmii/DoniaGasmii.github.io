@@ -80,33 +80,33 @@ The price is memory. Per token, the cache stores $$2 \times n_\text{layers} \tim
 For a sequence of $$L$$ tokens of width $$D$$, attention is $$O(L^2 \cdot D)$$ in time and $$O(L^2)$$ in memory for the score matrix. Double the context, quadruple the attention cost. [FlashAttention](https://arxiv.org/abs/2205.14135) doesn't change the maths, it just never writes the (L, L) matrix to slow GPU memory, computing the softmax block by block.
  
 ## Practice: TorchCode
-
+ 
 For the code, instead of a snippet here, I recommend **[TorchCode](https://github.com/duoan/TorchCode)** by [duoan](https://github.com/duoan): "LeetCode for PyTorch".
 You implement layers and algorithms from scratch in Jupyter notebooks, and an auto-grader checks them
 (`check("attention")` runs the tests, `hint(...)` gives a nudge). Every notebook has an *Open in Colab* badge,
 so there's nothing to install. Reference solutions are in `solutions/`; try not to look until you're done.
-
+ 
 ### Suggested order for attention / transformer interviews
-
-| Step | Topic | Notebook |
-|---|---|---|
-| 1 | Softmax (numerically stable) | [02_softmax](https://github.com/duoan/TorchCode/blob/main/templates/02_softmax.ipynb) |
-| 2 | Single-head scaled dot-product attention | [05_attention](https://github.com/duoan/TorchCode/blob/main/templates/05_attention.ipynb) |
-| 3 | Causal (masked) attention | [09_causal_attention](https://github.com/duoan/TorchCode/blob/main/templates/09_causal_attention.ipynb) |
-| 4 | Multi-head attention | [06_multihead_attention](https://github.com/duoan/TorchCode/blob/main/templates/06_multihead_attention.ipynb) |
-| 5 | Cross-attention | [23_cross_attention](https://github.com/duoan/TorchCode/blob/main/templates/23_cross_attention.ipynb) |
-| 6 | LayerNorm / RMSNorm | [04_layernorm](https://github.com/duoan/TorchCode/blob/main/templates/04_layernorm.ipynb), [08_rmsnorm](https://github.com/duoan/TorchCode/blob/main/templates/08_rmsnorm.ipynb) |
-| 7 | Full GPT-2 block | [13_gpt2_block](https://github.com/duoan/TorchCode/blob/main/templates/13_gpt2_block.ipynb) |
-| 8 | KV cache | [14_kv_cache](https://github.com/duoan/TorchCode/blob/main/templates/14_kv_cache.ipynb) |
-| 9 | RoPE | [24_rope](https://github.com/duoan/TorchCode/blob/main/templates/24_rope.ipynb) |
-| 10 | GQA, sliding window | [10_gqa](https://github.com/duoan/TorchCode/blob/main/templates/10_gqa.ipynb), [11_sliding_window](https://github.com/duoan/TorchCode/blob/main/templates/11_sliding_window.ipynb) |
-
-**Stretch:** [25_flash_attention](https://github.com/duoan/TorchCode/blob/main/templates/25_flash_attention.ipynb),
-[12_linear_attention](https://github.com/duoan/TorchCode/blob/main/templates/12_linear_attention.ipynb),
-[32_topk_sampling](https://github.com/duoan/TorchCode/blob/main/templates/32_topk_sampling.ipynb).
-
+ 
+| Step | Topic | Notebook | Open in Colab |
+|---|---|---|---|
+| 1 | Softmax (numerically stable) | [02_softmax](https://github.com/duoan/TorchCode/blob/master/templates/02_softmax.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/02_softmax.ipynb) |
+| 2 | Single-head scaled dot-product attention | [05_attention](https://github.com/duoan/TorchCode/blob/master/templates/05_attention.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/05_attention.ipynb) |
+| 3 | Causal (masked) attention | [09_causal_attention](https://github.com/duoan/TorchCode/blob/master/templates/09_causal_attention.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/09_causal_attention.ipynb) |
+| 4 | Multi-head attention | [06_multihead_attention](https://github.com/duoan/TorchCode/blob/master/templates/06_multihead_attention.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/06_multihead_attention.ipynb) |
+| 5 | Cross-attention | [23_cross_attention](https://github.com/duoan/TorchCode/blob/master/templates/23_cross_attention.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/23_cross_attention.ipynb) |
+| 6 | LayerNorm / RMSNorm | [04_layernorm](https://github.com/duoan/TorchCode/blob/master/templates/04_layernorm.ipynb), [08_rmsnorm](https://github.com/duoan/TorchCode/blob/master/templates/08_rmsnorm.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/04_layernorm.ipynb), [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/08_rmsnorm.ipynb) |
+| 7 | Full GPT-2 block | [13_gpt2_block](https://github.com/duoan/TorchCode/blob/master/templates/13_gpt2_block.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/13_gpt2_block.ipynb) |
+| 8 | KV cache | [14_kv_cache](https://github.com/duoan/TorchCode/blob/master/templates/14_kv_cache.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/14_kv_cache.ipynb) |
+| 9 | RoPE | [24_rope](https://github.com/duoan/TorchCode/blob/master/templates/24_rope.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/24_rope.ipynb) |
+| 10 | GQA, sliding window | [10_gqa](https://github.com/duoan/TorchCode/blob/master/templates/10_gqa.ipynb), [11_sliding_window](https://github.com/duoan/TorchCode/blob/master/templates/11_sliding_window.ipynb) | [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/10_gqa.ipynb), [Colab](https://colab.research.google.com/github/duoan/TorchCode/blob/master/templates/11_sliding_window.ipynb) |
+ 
+**Stretch:** [25_flash_attention](https://github.com/duoan/TorchCode/blob/master/templates/25_flash_attention.ipynb),
+[12_linear_attention](https://github.com/duoan/TorchCode/blob/master/templates/12_linear_attention.ipynb),
+[32_topk_sampling](https://github.com/duoan/TorchCode/blob/master/templates/32_topk_sampling.ipynb).
+ 
 The repo has 41 problems in total (fundamentals, training, inference, LoRA, MoE, BPE, quantization, DPO/GRPO/PPO losses), so it's a good general ML-coding warm-up too.
-
+ 
 ## Test yourself
 
 Interviewers often ask these while you code. Answer out loud before opening.
