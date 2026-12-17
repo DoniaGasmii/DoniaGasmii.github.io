@@ -21,7 +21,7 @@ This page is the map. Each big idea gets its own deeper page, linked below.
 - **RLHF**: humans compare two answers and pick the better one. A reward model learns to predict their choice, then RL (usually PPO) updates the LLM to get high scores from it, while staying close to the original model. Aligns the answers with human *preferences*.
 - **DPO**: same preference data, same goal, but no reward model and no RL. It trains directly on (prompt, chosen, rejected) triples, making the chosen answer more likely and the rejected one less likely.
 - **RLVR + GRPO**: for problems with a checkable answer (maths, code), the reward comes from a program instead of humans: 1 if the answer is right, 0 if not. GRPO samples several answers to the same question and pushes up those that beat the group's average. This is how [DeepSeek-R1](/demos/deepseek-r1/) learned to reason.
-- **Distillation**: once a big model reasons well, let a small model copy its outputs. Cheap and annoyingly effective.
+- **Distillation**: once a big model reasons well, let a small model copy its outputs. Cheap, effective and cool.
 
 ![The post-training pipeline](/assets/images/post-training/pipeline.svg)
 <p class="caption">The modern recipe, roughly. Every lab shuffles the boxes around.</p>
@@ -34,10 +34,10 @@ $$\max_{\pi_\theta} \; \mathbb{E}_{x \sim \mathcal{D},\, y \sim \pi_\theta(\cdot
 
 In plain words: **write answers that get a high reward, but don't drift too far from the model you started with.**
 
-- $$\pi_\theta$$ is the model we're training (the *policy*, in RL-speak).
+- $$\pi_\theta$$ is the model we're training (the *policy*, in RL vocabulary).
 - $$r(x, y)$$ is the reward: a learned reward model (RLHF), or a checker that says right/wrong (RLVR).
 - $$\pi_{\text{ref}}$$ is a frozen copy of the starting model, usually the SFT model.
-- The KL term is a leash. Without it, the model finds weird answers the reward model loves and humans hate (*reward hacking*). $$\beta$$ is the length of the leash.
+- The KL term keeps the model close to where it started, like a dog on a leash: it can move, but not too far. Without it, the model drifts towards weird answers that trick the reward into high scores but that humans wouldn't like (*reward hacking*). $$\beta$$ sets how strict this is: bigger $$\beta$$, shorter leash.
 
 Then each method is a different answer to *"how do we actually optimise this?"*:
 
