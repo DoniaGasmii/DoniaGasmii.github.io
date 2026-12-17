@@ -12,7 +12,7 @@ Each token asks a question (**query**), advertises what it contains (**key**), a
 
 ## The formula, very simple
 
-![Queries, keys and values for one token](/assets/images/attention/qkv-overview.png)
+![Queries, keys and values for one token](/assets/images/attention/qkv.png)
 <p class="caption">The whole thing for one token (token 2): its query is compared with every key, the scores go through a softmax, and the weights average the values. This picture skips the causal mask; with it, token 2 would only see tokens 1 and 2.</p>
 
 $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}} + M\Big)\,V$$
