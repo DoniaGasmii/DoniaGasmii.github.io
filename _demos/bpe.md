@@ -16,10 +16,16 @@ A neural network can't read text, only numbers. **Tokenization** is the very fir
  
 A few things worth knowing from the start:
  
-- The tokenizer is **trained separately, before the model**, on a sample of text, and then **frozen**. The model and its tokenizer are a pair: the model learned one vector per id ("id 3797 = cat"). Swap in a new tokenizer where 3797 means "ization", and the model reads "cat" every time it sees "ization". (Adding a few new tokens, like chat special tokens, is fine: they just get new vectors, learned during fine-tuning.)
-
-- Everything is counted in tokens: context length, training data ("15T tokens"), API prices, generation speed.
-- The model's whole view of the world goes through it. If a word is split weirdly, the model sees it weirdly (more on that below).
+- The tokenizer is **trained separately, before the model**, on a large sample of text, and then **frozen**.
+- The model and its tokenizer are a **tightly coupled pair**. The model learns one embedding vector per id (e.g. "id 3797 = cat"). Swap in a new tokenizer where 3797 means "ization", and the model will still treat it as "cat" every time it sees "ization". (Adding a few new tokens, like chat special tokens, is fine: they just get new vectors, learned from scratch during fine-tuning.)
+- **Everything is counted in tokens**: context length, training data size ("15T tokens"), API pricing, and generation speed.
+- The model's **entire view of the world** goes through this lens. If a word is split weirdly, the model sees it weirdly (more on that below).
+ 
+## Where does BPE fit in?
+ 
+Tokenization needs a rule for how to split the text. **Byte-Pair Encoding (BPE)** is the most popular algorithm for building this fixed vocabulary.
+ 
+Instead of guessing how to split words, BPE starts with individual characters (or bytes) and repeatedly merges the most frequent adjacent pair of tokens, until the vocabulary reaches the size you want. This creates a smart balance: common words stay whole (e.g. `"the"`), while rare or complex words are broken into meaningful subwords (e.g. `"token"` + `"ization"`).
 
 ## Why not just use characters or words?
 
