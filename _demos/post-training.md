@@ -4,9 +4,12 @@ date: 2026-12-17
 description: SFT, RLHF, PPO, DPO, GRPO, RLVR and R1 on one page, plus the order I'm studying them in.
 ---
 
-A pretrained LLM is a very well-read autocomplete. Ask it "how do I boil an egg?" and it might happily continue with "how do I boil two eggs? how do I boil three eggs?", because that's what forum pages look like. **Post-training** is everything we do afterwards to turn that autocomplete into an assistant that answers, refuses when it should, and (lately) thinks before it speaks.
 
-This page is the map. Each big idea gets its own deeper page, linked below. I'm writing it while studying, so it will grow as I read the papers and watch the lectures (and as I find out what I got wrong).
+My first time playing with a pretrained LLM was a class project at EPFL: turn a tiny Qwen (0.6B) into a STEM tutor. I was hyped. The model was... not smart. Ask it a question, it asks you one back. Ask again, you get nonsense. We ended up swapping tips with other teams, and the day it finally *answered* a question felt like winning a medal.
+ 
+Turns out a base model is just a well-read autocomplete. It's seen so many Q&A sites that "how do I boil an egg?" feels like the start of a list of more questions, not something to answer. Turning that into an assistant is **post-training**. Also: post-training is not for the weak. 😅
+ 
+This page is the map. Each big idea gets its own deeper page, linked below. 
 
 ## TL;DR (for gen z)
 
