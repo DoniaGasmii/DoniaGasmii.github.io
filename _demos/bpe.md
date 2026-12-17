@@ -35,13 +35,25 @@ Instead of guessing how to split words, BPE starts with individual characters (o
  
 **BPE** (byte-pair encoding) is the most common way to pick those subwords. It started as a 1994 compression algorithm and was brought to NLP by [Sennrich et al. (2016)](https://arxiv.org/abs/1508.07909). GPT-2, Llama, Qwen and friends all use a version of it.
 
-## The algorithm (training)
+## The algorithm (pseudocode)
 
-1. Start with a vocabulary of single symbols (characters, or better, the 256 possible **bytes**).
-2. Count every pair of **adjacent** symbols in the training text.
-3. Merge the **most frequent** pair into a new symbol, add it to the vocabulary, and remember the merge.
-4. Repeat until the vocabulary has the size you want.
-
+```text
+BPE-TRAIN(text, vocab_size):
+    tokens ← text split into bytes             # 256 possible values
+    vocab  ← {all 256 bytes}
+    merges ← empty ordered list
+ 
+    while |vocab| < vocab_size:
+        counts ← count every adjacent pair (a, b) in tokens
+        (a, b) ← the pair with the highest count
+        new    ← a new token meaning "a followed by b"
+        replace every (a, b) in tokens with new
+        add new to vocab
+        append (a, b) → new to merges
+ 
+    return merges
+```
+ 
 The output is an **ordered list of merges**. That list *is* the tokenizer.
 
 <h3 class="pink">A tiny worked example</h3>
