@@ -9,7 +9,7 @@ My first time playing with a pretrained LLM was a Modern NLP class project at EP
  
 That's how I found out that a base model is just a well-read autocomplete. It's seen so many Q&A sites that "how do I solve this equation?" looks like the start of a list of more questions, not something to answer. Turning that into an assistant is **post-training**, and it's not for the weak. People get frustrated with models that have been carefully post-trained and aligned to human preferences, so imagine the frustration with ours. 😅
  
-<img src="/assets/images/memes/yelling-at-claude.png" alt="Claude Code adds to CLAUDE.md: user yells at 11pm, apologizes at 11:04pm, will do it again" class="meme">
+<img src="/assets/images/memes/yelling-at-claude.png" alt="Claude Code adds to CLAUDE.md: user yells at 11pm, apologizes at 11:04pm, will do it again" class="meme" style="width: 400px;">
  
 Anyway, here's everything I learned.
  
