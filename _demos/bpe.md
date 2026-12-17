@@ -16,7 +16,8 @@ A neural network can't read text, only numbers. **Tokenization** is the very fir
  
 (Ids are illustrative.) A few things worth knowing from the start:
  
-- The tokenizer is **trained separately, before the model**, on a sample of text, and then **frozen**. The model only ever sees ids, so changing the tokenizer later means retraining (at least the embeddings).
+- The tokenizer is **trained separately, before the model**, on a sample of text, and then **frozen**. The model and its tokenizer are a pair: the model learned one vector per id ("id 3797 = cat"). Swap in a new tokenizer where 3797 means "ization", and the model reads "cat" every time it sees "ization". (Adding a few new tokens, like chat special tokens, is fine: they just get new vectors, learned during fine-tuning.)
+
 - Everything is counted in tokens: context length, training data ("15T tokens"), API prices, generation speed.
 - The model's whole view of the world goes through it. If a word is split weirdly, the model sees it weirdly (more on that below).
 
