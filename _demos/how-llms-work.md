@@ -1,5 +1,5 @@
 ---
-title: How LLMs work (the refresher)
+title: How LLMs work 
 date: 2026-12-17
 description: Tokens, attention, the LM head, cross-entropy, masks, KL and the RL framing. Everything you need before post-training.
 ---
@@ -49,7 +49,7 @@ In plain words: every token builds its new vector as a mix of the other tokens' 
 
 **Multi-head** attention runs several smaller attentions in parallel (Llama 2 7B: 32 heads of size 128), each free to look for different things: one head tracks the previous word, another the subject of the sentence, and so on. Then it concatenates the results.
 
-Full derivation, multi-head code, KV cache and interview exercises → [Attention, from scratch](/demos/attention/).
+Full derivation, multi-head code, KV cache and interview exercises → [Attention Layers](/demos/attention/).
 
 ## 4. The transformer block
 

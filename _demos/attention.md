@@ -1,16 +1,19 @@
 ---
-title: Attention, from scratch
+title: Attention Layers
 date: 2026-12-17
 description: Scaled dot-product attention, the causal mask, multi-head attention and the KV cache, with code and interview exercises.
 ---
 
-*Part of [How LLMs work](/demos/how-llms-work/). This one shows up in ML coding interviews constantly, so we'll write every line.*
+*Part of [How LLMs work](/demos/how-llms-work/). This one shows up in ML coding interviews constantly, so I included code.*
 
-## The idea in one paragraph
+## The idea in a couple sentences
 
 Each token asks a question (**query**), advertises what it contains (**key**), and carries some content (**value**). A token's new representation is an average of everyone's values, weighted by how well its query matches their keys. That's it. A soft, learned lookup table.
 
-## The formula, piece by piece
+## The formula, very simple
+
+![Queries, keys and values for one token](/assets/images/attention/qkv-overview.png)
+<p class="caption">The whole thing for one token (token 2): its query is compared with every key, the scores go through a softmax, and the weights average the values. This picture skips the causal mask; with it, token 2 would only see tokens 1 and 2.</p>
 
 $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}} + M\Big)\,V$$
 
