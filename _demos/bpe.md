@@ -4,14 +4,30 @@ date: 2026-12-17
 description: How byte-pair encoding builds a vocabulary, a worked example, a 40-line implementation and interview exercises.
 ---
 
-*Part of [How LLMs work](/demos/how-llms-work/). Tokenization is the step everyone skips, and the cause of a surprising number of LLM weirdnesses.*
+*Part of [How LLMs work](/demos/how-llms-work/). Tokenization is the step sometimes skipped, and I don't think there's good tutorials/explanations online.*
+
+## What is tokenization?
+ 
+A neural network can't read text, only numbers. **Tokenization** is the very first step of an LLM: it cuts the text into pieces called **tokens** and replaces each piece by its id in a fixed vocabulary. It's also the very last step, in reverse: the model predicts token ids, and the tokenizer turns them back into text.
+ 
+```
+"the cat sat"  →  tokenizer  →  [1820, 3797, 3290]  →  embeddings  →  transformer  →  next-token id  →  tokenizer  →  " on"
+```
+ 
+(Ids are illustrative.) A few things worth knowing from the start:
+ 
+- The tokenizer is **trained separately, before the model**, on a sample of text, and then **frozen**. The model only ever sees ids, so changing the tokenizer later means retraining (at least the embeddings).
+- Everything is counted in tokens: context length, training data ("15T tokens"), API prices, generation speed.
+- The model's whole view of the world goes through it. If a word is split weirdly, the model sees it weirdly (more on that below).
 
 ## Why not just use characters or words?
 
 - **Words**: the vocabulary explodes (every typo, name and verb form is a new word), and any word not in the list becomes `<unknown>`.
 - **Characters**: tiny vocabulary, but sequences get very long, and attention costs grow with the square of the length.
 - **Subwords**: the middle ground. Frequent words are one token ("the"), rare words are split into pieces ("tokenization" → "token" + "ization"), and nothing is ever unknown.
-
+ 
+![The same text as words, characters and subwords](/assets/images/bpe/words-chars-subwords.svg)
+ 
 **BPE** (byte-pair encoding) is the most common way to pick those subwords. It started as a 1994 compression algorithm and was brought to NLP by [Sennrich et al. (2016)](https://arxiv.org/abs/1508.07909). GPT-2, Llama, Qwen and friends all use a version of it.
 
 ## The algorithm (training)
