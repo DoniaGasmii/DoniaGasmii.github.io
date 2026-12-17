@@ -37,16 +37,16 @@ Instead of guessing how to split words, BPE starts with individual characters (o
 
 ## The algorithm (pseudocode)
 
-```text
-BPE-TRAIN(text, vocab_size):
+```python
+def bpe_train(text, vocab_size):
     tokens ← text split into bytes             # 256 possible values
     vocab  ← {all 256 bytes}
     merges ← empty ordered list
  
-    while |vocab| < vocab_size:
+    while len(vocab) < vocab_size:
         counts ← count every adjacent pair (a, b) in tokens
         (a, b) ← the pair with the highest count
-        new    ← a new token meaning "a followed by b"
+        new    ← "a followed by b"             # one new token
         replace every (a, b) in tokens with new
         add new to vocab
         append (a, b) → new to merges
