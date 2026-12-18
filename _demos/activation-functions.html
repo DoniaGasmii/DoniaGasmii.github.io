@@ -85,36 +85,36 @@ assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 
   <g font-family="ui-monospace,Menlo,monospace" font-size="13" text-anchor="middle">
     <circle cx="70" cy="50" r="24" fill="#fafafa" stroke="#ddd"/><text x="70" y="55">x</text>
     <text x="70" y="96" font-size="11" fill="#999">input</text>
-    <path d="M94,50 L262,50" stroke="#999" marker-end="url(#ar2)"/><text x="178" y="40" fill="#b4507c">× w, + b</text>
+    <path d="M94,50 L262,50" stroke="#999" marker-end="url(#ar2)"/><text x="178" y="40" fill="#b4507c">× w₁, + b₁</text>
     <rect x="264" y="26" width="120" height="48" rx="10" fill="#fdf3f7" stroke="#f7c6d9"/><text x="324" y="55">relu</text>
     <text x="324" y="96" font-size="11" fill="#999">hidden unit</text>
-    <path d="M384,50 L540,50" stroke="#999" marker-end="url(#ar2)"/><text x="462" y="40" fill="#7c62c4">× a</text>
+    <path d="M384,50 L540,50" stroke="#999" marker-end="url(#ar2)"/><text x="462" y="40" fill="#7c62c4">× w₂</text>
     <circle cx="566" cy="50" r="24" fill="#fafafa" stroke="#ddd"/><text x="566" y="55">y</text>
     <text x="566" y="96" font-size="11" fill="#999">output</text>
   </g>
 </svg>
 <ul class="tight">
   <li>\(x\) is the input, just one number (say, the size of a house).</li>
-  <li>the hidden unit computes \(\mathrm{relu}(w x + b)\): weight \(w\), bias \(b\), then relu.</li>
-  <li>the output multiplies that by its own weight \(a\): \(y = a\cdot\mathrm{relu}(wx+b)\).</li>
+  <li>the hidden unit computes \(\mathrm{relu}(w_1 x + b_1)\): weight \(w_1\), bias \(b_1\), then relu.</li>
+  <li>the output multiplies that by its own weight \(w_2\): \(y = w_2\cdot\mathrm{relu}(w_1x+b_1)\). (subscripts = which layer the weight belongs to.)</li>
 </ul>
-<p>relu switches on exactly where \(wx+b\) crosses 0, i.e. at \(x = -b/w\). call that point \(t\). then (for \(w&gt;0\)) the same thing can be written as</p>
-<div class="formula">$$y \;=\; a\cdot\mathrm{relu}(wx+b) \;=\; \underbrace{a\,w}_{\text{slope}}\cdot\mathrm{relu}(x-t),\qquad t=-\tfrac{b}{w}$$</div>
-<p>so the shape is always the same: <b>flat (0) until \(x=t\), then a straight ramp</b>. the bias decides <em>where</em> the bend is, and the weights decide <em>how steep</em> the ramp is (a negative output weight flips it downward). below, \(w=1\) so the slope is just \(a\). move the sliders:</p>
+<p>relu switches on exactly where \(w_1x+b_1\) crosses 0, i.e. at \(x = -b_1/w_1\). call that point \(t\). then (for \(w_1&gt;0\)) the same thing can be written as</p>
+<div class="formula">$$y \;=\; w_2\cdot\mathrm{relu}(w_1x+b_1) \;=\; \underbrace{w_2\,w_1}_{\text{slope}}\cdot\mathrm{relu}(x-t),\qquad t=-\tfrac{b_1}{w_1}$$</div>
+<p>so the shape is always the same: <b>flat (0) until \(x=t\), then a straight ramp</b>. the bias decides <em>where</em> the bend is, and the weights decide <em>how steep</em> the ramp is (a negative output weight flips it downward). below, \(w_1=1\) so the slope is just \(w_2\). move the sliders:</p>
 <div class="widget">
-  <div class="row"><label for="h1t" style="min-width:210px">bend position \(t=-b/w\): <b id="h1tv">0.0</b></label><input id="h1t" style="flex:1" type="range" min="-2.5" max="2.5" step="0.1" value="0"></div>
-  <div class="row"><label for="h1a" style="min-width:210px">output weight \(a\): <b id="h1av">1.0</b></label><input id="h1a" style="flex:1" type="range" min="-2" max="2" step="0.1" value="1"></div>
+  <div class="row"><label for="h1t" style="min-width:210px">bend position \(t=-b_1/w_1\): <b id="h1tv">0.0</b></label><input id="h1t" style="flex:1" type="range" min="-2.5" max="2.5" step="0.1" value="0"></div>
+  <div class="row"><label for="h1a" style="min-width:210px">output weight \(w_2\): <b id="h1av">1.0</b></label><input id="h1a" style="flex:1" type="range" min="-2" max="2" step="0.1" value="1"></div>
   <svg class="plot" id="hinge1" viewBox="0 0 640 220"></svg>
 </div>
 
-<p><b>step 2: add more hidden units.</b> now give the hidden layer \(K\) units, each with its own \(w, b\) (so its own bend \(t_i\)) and its own output weight \(a_i\). the output adds them all up: \(y = c + \sum_i a_i\,\mathrm{relu}(x - t_i)\). each extra unit bends the line once more, at its own spot. \(K\) relus give a line with \(K\) bends, i.e. \(K{+}1\) straight pieces. with enough bends you can follow any smooth curve, the same way you can draw a circle with enough short straight strokes. that's the intuition behind "a neural net can approximate any function".</p>
+<p><b>step 2: add more hidden units.</b> now give the hidden layer \(K\) units, each with its own \(w_1, b_1\) (so its own bend \(t_i\)) and its own output weight \(w_{2,i}\). the output adds them all up: \(y = c + \sum_i w_{2,i}\,\mathrm{relu}(x - t_i)\). each extra unit bends the line once more, at its own spot. \(K\) relus give a line with \(K\) bends, i.e. \(K{+}1\) straight pieces. with enough bends you can follow any smooth curve, the same way you can draw a circle with enough short straight strokes. that's the intuition behind "a neural net can approximate any function".</p>
 <p>below, the grey dashed curve is a target function we want to match. the thin coloured lines are the individual relus, and the pink line is their sum (plus a straight line to start from). drag the slider:</p>
 <div class="widget">
   <div class="row"><label for="kn" style="min-width:150px">hidden units: <b id="knv">3</b></label><input id="kn" style="flex:1" type="range" min="0" max="15" value="3"></div>
   <svg class="plot" id="kinks" viewBox="0 0 640 260"></svg>
   <div class="legend"><span class="sw d" style="border-color:#bbb"></span>target <span class="sw" style="border-color:#c9b8f0"></span>each relu <span class="sw" style="border-color:var(--pink-d)"></span>sum <span class="muted" id="kerr"></span></div>
 </div>
-<p class="muted">0 relus = a straight line, the best a purely linear model can do. here the bends are placed by hand, evenly spaced. a real network <em>learns</em> where to put them (\(t=-b/w\)) and how strong each one is, by gradient descent. depth helps too: each layer bends the output of the previous one, so a deep net gets far more bends out of the same number of units than a wide, shallow one.</p>
+<p class="muted">0 relus = a straight line, the best a purely linear model can do. here the bends are placed by hand, evenly spaced. a real network <em>learns</em> where to put them (\(t=-b_1/w_1\)) and how strong each one is, by gradient descent. depth helps too: each layer bends the output of the previous one, so a deep net gets far more bends out of the same number of units than a wide, shallow one.</p>
 
 
 <!-- ============ PERCEPTRON ============ -->
