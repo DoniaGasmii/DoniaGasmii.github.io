@@ -100,7 +100,7 @@ assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 
 </ul>
 <p>relu switches on exactly where \(w_1x+b_1\) crosses 0, i.e. at \(x = -b_1/w_1\). call that point \(t\). then (for \(w_1&gt;0\)) the same thing can be written as</p>
 <div class="formula">$$y \;=\; w_2\cdot\mathrm{relu}(w_1x+b_1) \;=\; \underbrace{w_2\,w_1}_{\text{slope}}\cdot\mathrm{relu}(x-t),\qquad t=-\tfrac{b_1}{w_1}$$</div>
-<p>so the shape is always the same: <b>flat (0) until \(x=t\), then a straight ramp</b>. the bias decides <em>where</em> the bend is, and the weights decide <em>how steep</em> the ramp is (a negative output weight flips it downward). below, \(w_1=1\) so the slope is just \(w_2\). move the sliders:</p>
+<p>so the shape is always the same: <b>flat (0) until \(x=t\), then a straight line going up</b>. two numbers to read off: <em>where</em> the bend is, \(t=-b_1/w_1\), which depends on both the bias and the first weight (with \(w_1\) fixed, changing \(b_1\) slides the bend left or right), and <em>how steep</em> the line is after the bend, \(w_2 w_1\) (if it's negative, the line goes down instead). below, we fix \(w_1=1\), so the bend sits at \(t=-b_1\) and the slope is just \(w_2\). move the sliders:</p>
 <div class="widget">
   <div class="row"><label for="h1t" style="min-width:210px">bend position \(t=-b_1/w_1\): <b id="h1tv">0.0</b></label><input id="h1t" style="flex:1" type="range" min="-2.5" max="2.5" step="0.1" value="0"></div>
   <div class="row"><label for="h1a" style="min-width:210px">output weight \(w_2\): <b id="h1av">1.0</b></label><input id="h1a" style="flex:1" type="range" min="-2" max="2" step="0.1" value="1"></div>
