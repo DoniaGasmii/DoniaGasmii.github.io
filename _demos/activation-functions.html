@@ -1,6 +1,666 @@
----
+]633;E;printf -- '---\\ntitle: activation functions\\ndate: 2026-12-18\\ndescription: from the perceptron step to swiglu. why nonlinearity, intuition, interactive plots and pytorch exercises\\nlayout: null\\n---\\n';41098e60-071d-4182-950c-a2d58dee5570]633;C---
 title: activation functions
 date: 2026-12-18
 description: from the perceptron step to swiglu. why nonlinearity, intuition, interactive plots and pytorch exercises
 layout: null
 ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>activation functions · donia gasmi</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+  :root{
+    --ink:#1f1f1f; --muted:#7a7a7a; --line:#eee;
+    --pink:#f7c6d9; --pink-d:#d9668f; --pink-bg:#fdf3f7;
+    --lav:#c9b8f0; --lav-bg:#f3effc;
+    --mint:#a8dcc8; --mint-bg:#eef9f4;
+    --butter:#f6e3a1; --butter-bg:#fdf8e6;
+    --peach:#f8c9b0; --peach-bg:#fef1ea;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:var(--ink);font-family:var(--mono);font-size:14.5px;line-height:1.7}
+  .wrap{max-width:780px;margin:0 auto;padding:28px 20px 60px}
+  a{color:var(--pink-d);text-decoration:none;border-bottom:1px dashed var(--pink)}
+  a:hover{background:var(--pink-bg)}
+  nav{display:flex;flex-wrap:wrap;gap:18px;align-items:baseline;margin-bottom:8px}
+  nav .site{font-weight:700;color:var(--ink);border:0;margin-right:auto}
+  nav a.on{background:var(--pink-bg)}
+  hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+  h1{font-size:26px;margin:8px 0 4px;letter-spacing:-.5px}
+  h2{font-size:18px;margin:38px 0 8px}
+  h3{font-size:16px;margin:0}
+  .sub{color:var(--muted);margin:0 0 6px}
+  .crumb{font-size:13px;color:var(--muted)}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
+  .toc a{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--ink)}
+  .toc a:hover{border-color:var(--pink);background:var(--pink-bg)}
+  .card{border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:22px 0;position:relative}
+  .card::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:4px;border-radius:4px;background:var(--accent,var(--pink))}
+  .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:4px}
+  .chip{font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--chip,var(--pink-bg));color:#555}
+  .vibe{font-style:italic;color:#555;margin:4px 0 10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  @media (max-width:680px){.grid{grid-template-columns:1fr}}
+  .formula{background:#fafafa;border-radius:10px;padding:6px 10px;overflow-x:auto;margin:6px 0}
+  svg.plot{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:none}
+  .legend{font-size:12px;color:var(--muted);margin:4px 2px 0}
+  .legend .sw{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin:0 4px 0 10px}
+  .legend .sw.d{border-top-style:dashed}
+  ul.tight{margin:6px 0 10px;padding-left:20px}
+  ul.tight li{margin:2px 0}
+  .pro::marker{content:"+  ";color:#3a9d7a}
+  .con::marker{content:"−  ";color:var(--pink-d)}
+  pre{position:relative;background:var(--pink-bg);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;margin:10px 0 14px}
+  pre code{font-family:var(--mono)}
+  .copy{position:absolute;top:6px;right:6px;font:11px var(--mono);border:1px solid var(--pink);background:#fff;border-radius:6px;padding:1px 7px;cursor:pointer;color:#888;opacity:.7}
+  .copy:hover{opacity:1}
+  .tk-c{color:#a3a3a3;font-style:italic}.tk-s{color:#3a9d7a}.tk-k{color:#b4507c;font-weight:600}.tk-n{color:#7c62c4}
+  details{border:1px dashed var(--lav);border-radius:10px;padding:6px 12px;margin:10px 0 14px;background:var(--lav-bg)}
+  details summary{cursor:pointer;font-weight:600}
+  details pre{background:#fff}
+  .note{background:var(--butter-bg);border-radius:10px;padding:8px 12px;margin:10px 0}
+  .widget{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+  .widget label{font-size:13px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:var(--pink-bg);border:1px solid var(--pink);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--pink-d);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid var(--pink-d);cursor:pointer}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .bars{margin-top:10px}
+  .bar{display:grid;grid-template-columns:56px 1fr 64px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+  .bar .t{height:16px;border-radius:6px;background:var(--pink);transition:width .15s}
+  .bar .t.lav{background:var(--lav)}.bar .t.mint{background:var(--mint)}.bar .t.butter{background:var(--butter)}
+  .logit{width:64px;font:13px var(--mono);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-weight:600;background:#fafafa}
+  .muted{color:var(--muted)}
+  footer{margin-top:40px;color:var(--muted);font-size:12.5px}
+  kbd{font:12px var(--mono);border:1px solid #ddd;border-bottom-width:2px;border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <a class="site" href="https://doniagasmii.github.io/">donia gasmi</a>
+  <a href="https://doniagasmii.github.io/">about</a>
+  <a href="https://doniagasmii.github.io/papers/">papers</a>
+  <a href="https://doniagasmii.github.io/blog/">blog</a>
+  <a class="on" href="https://doniagasmii.github.io/demos/">demos</a>
+</nav>
+<hr>
+
+<div class="crumb"><a href="https://doniagasmii.github.io/demos/">← demos</a></div>
+<h1>activation functions</h1>
+<p class="sub">the tiny nonlinear bits that make deep learning actually deep. what they are, why they work, and how to write each one in a few lines of pytorch.</p>
+<ul class="toc">
+  <li><a href="#why">why bother</a></li>
+  <li><a href="#step">perceptron → sigmoid</a></li>
+  <li><a href="#good">what makes a good one</a></li>
+  <li><a href="#sigmoid">sigmoid</a></li>
+  <li><a href="#tanh">tanh</a></li>
+  <li><a href="#vanish">vanishing grads</a></li>
+  <li><a href="#relu">relu</a></li>
+  <li><a href="#leaky">leaky / prelu</a></li>
+  <li><a href="#gelu">gelu</a></li>
+  <li><a href="#silu">silu / swish</a></li>
+  <li><a href="#swiglu">swiglu</a></li>
+  <li><a href="#softmax">softmax</a></li>
+  <li><a href="#zoo">exercise: the zoo</a></li>
+  <li><a href="#cheat">cheat sheet</a></li>
+</ul>
+<p class="muted" style="font-size:12.5px;margin-top:10px">tip: hover (or drag a finger) over any plot to read off \(f(x)\) and \(f'(x)\).</p>
+
+<!-- ============ WHY ============ -->
+<h2 id="why">01 · why bother?</h2>
+<p>a neural net layer is a matrix multiply plus a bias. so stack two of them and look:</p>
+<div class="formula">$$W_2(W_1x+b_1)+b_2 \;=\; \underbrace{(W_2W_1)}_{W}\,x \;+\; \underbrace{(W_2b_1+b_2)}_{b}$$</div>
+<p>still one linear layer. stack a hundred and it's <em>still</em> one linear layer, just more expensive. without a nonlinearity in between, depth does nothing. activation functions are the thing that stops the layers from collapsing into one.</p>
+<pre><code>import torch, torch.nn as nn
+
+deep_linear = nn.Sequential(nn.Linear(8, 32), nn.Linear(32, 32), nn.Linear(32, 4))
+L1, L2, L3 = deep_linear
+
+W = L3.weight @ L2.weight @ L1.weight
+b = L3.weight @ (L2.weight @ L1.bias + L2.bias) + L3.bias
+
+x = torch.randn(16, 8)
+assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 layer 🫠</code></pre>
+
+<p>now add relus. each relu unit \(\max(0,\,w x - t)\) is a hinge, flat and then a ramp. a sum of hinges is a <b>piecewise linear</b> function, and with enough kinks you can trace any continuous curve. that's the universal-approximation intuition, and you can watch it happen here:</p>
+
+<div class="widget">
+  <div class="row"><label for="kn">relus: <b id="knv">4</b></label><input id="kn" type="range" min="1" max="16" value="4" style="flex:1"></div>
+  <svg class="plot" id="kinks" viewBox="0 0 640 260"></svg>
+  <div class="legend"><span class="sw" style="border-color:#bbb" class="sw d"></span>target \(\sin x\) <span class="sw" style="border-color:var(--pink-d)"></span>\(b + \sum_i a_i\,\mathrm{relu}(x-t_i)\) <span class="muted" id="kerr"></span></div>
+</div>
+<p class="muted">\(N\) relus = \(N\) kinks. a deep relu net does the same thing, but composing layers <em>folds</em> the input space, so the number of linear regions can grow exponentially with depth instead of linearly with width.</p>
+
+
+<!-- ============ PERCEPTRON ============ -->
+<h2 id="step">02 · from perceptron to sigmoid</h2>
+<p>the <a href="https://doniagasmii.github.io/demos/perceptron/">perceptron</a> was the first neuron: weighted sum, then a hard yes/no.</p>
+<div class="formula">$$z=\mathbf{w}\cdot\mathbf{x}+b,\qquad a=f(z)=\begin{cases}0 & z\le 0\\ 1 & z&gt;0\end{cases}$$</div>
+<p>to <em>learn</em>, we want to nudge a weight and see what happens to the output. by the chain rule, a small \(\Delta w_1\) shifts \(z\) by \(\Delta z = \Delta w_1 x_1\), so</p>
+<div class="formula">$$\Delta a \;\approx\; f'(z)\,\Delta z \;=\; f'(z)\,x_1\,\Delta w_1$$</div>
+<p>everything depends on \(f'(z)\). for the step, \(f'(z)=0\) everywhere except at 0, where it isn't defined. so a nudge does one of two things: <b>nothing</b> (\(\Delta a=0\)), or, if it happens to cross 0, it <b>flips the output completely</b> (\(\Delta a=\pm1\)). there's no "warmer / colder". try it:</p>
+
+<div class="widget">
+  <div class="row"><label for="pz" style="min-width:150px">current \(z\): <b id="pzv">-1.50</b></label><input id="pz" style="flex:1" type="range" min="-5" max="5" step="0.05" value="-1.5"></div>
+  <div class="row"><label for="pdz" style="min-width:150px">nudge \(\Delta z\): <b id="pdzv">0.50</b></label><input id="pdz" style="flex:1" type="range" min="-2" max="2" step="0.05" value="0.5"></div>
+  <svg class="plot" id="stepplot" viewBox="0 0 640 260"></svg>
+  <div class="legend"><span class="sw" style="border-color:#bbb"></span>step <span class="sw" style="border-color:var(--pink-d)"></span>sigmoid · hollow dot = before, filled = after nudge</div>
+  <div class="bars" id="stepout" style="font-size:13px"></div>
+</div>
+
+<p>sigmoid is the step function, smoothed: \(\sigma(kz)\to\mathrm{step}(z)\) as \(k\to\infty\). it gives every nudge a small, proportional, signed response, so \(\sigma'(z)\) tells you which way to move and how much. that's exactly what gradient descent needs.</p>
+<div class="note"><b>honest footnote:</b> a <em>single</em> perceptron can still learn without gradients. the perceptron rule \(\mathbf{w}\leftarrow\mathbf{w}+\eta\,(y-\hat y)\,\mathbf{x}\) uses the error directly and never needs \(f'\) (it converges if the data is linearly separable). the step function really breaks with <b>hidden layers</b>: to know how a hidden weight affects the final loss, backprop multiplies derivatives through every activation, and one zero kills the whole chain. smooth activations are what made multi-layer training (backprop, 1986) work.</div>
+<p>sigmoid fixed the step, but as we'll see, it brought its own problem. that's the story of everything that follows.</p>
+
+<!-- ============ GOOD ============ -->
+<h2 id="good">03 · what makes a good activation?</h2>
+<ul class="tight">
+  <li><b>nonlinear</b>, otherwise see above.</li>
+  <li><b>gradient ≈ 1 where it matters.</b> backprop multiplies one \(f'\) per layer. if \(|f'| \ll 1\), the signal dies, and if it's \(\gg 1\), it explodes.</li>
+  <li><b>doesn't saturate</b> (or saturates only on one side). flat regions mean \(f' \approx 0\) and no learning.</li>
+  <li><b>roughly zero-centred outputs</b>, so the next layer's gradients don't all share one sign (that causes zig-zag updates).</li>
+  <li><b>cheap</b>, because it runs on every single activation of every forward pass.</li>
+  <li><b>plays well with init.</b> xavier (\(\mathrm{Var}\,W = 1/\text{fan}_{in}\)) assumes something tanh-like, and he/kaiming (\(2/\text{fan}_{in}\)) has that factor 2 because relu zeroes half the inputs, so it halves the variance.</li>
+</ul>
+
+<!-- ============ SIGMOID ============ -->
+<div class="card" id="sigmoid" style="--accent:var(--lav)">
+  <div class="head"><h3>sigmoid</h3><span class="chip" style="--chip:var(--lav-bg)">the ancestor</span><span class="chip" style="--chip:var(--lav-bg)">gates · binary outputs</span></div>
+  <p class="vibe">"the step function, but it finally learned to compromise."</p>
+  <div class="grid">
+    <div>
+      <div class="formula">$$\sigma(x)=\frac{1}{1+e^{-x}},\qquad \sigma'(x)=\sigma(x)\,(1-\sigma(x))$$</div>
+      <ul class="tight">
+        <li class="pro">smooth, maps \(\mathbb{R}\to(0,1)\), reads as a probability or a "how open is this gate".</li>
+        <li class="con">\(\max \sigma' = 0.25\), so every layer shrinks the gradient by at least 4×.</li>
+        <li class="con">saturates on both sides, and outputs are always positive (not zero-centred).</li>
+      </ul>
+    </div>
+    <div><svg class="plot" data-act="sigmoid" viewBox="0 0 340 220"></svg>
+      <div class="legend"><span class="sw" style="border-color:var(--pink-d)"></span>f <span class="sw d" style="border-color:#8f7bd1"></span>f′</div></div>
+  </div>
+  <p><b>why it's still around:</b> as an <em>output</em> or a <em>gate</em> (lstm gates, glu-style gating, binary classifier heads), you want a soft 0/1 switch. you just don't want it in every hidden layer.</p>
+<pre><code>def sigmoid(x):
+    # naive 1/(1+exp(-x)) hits exp(100)=inf for very negative x → nan grads
+    e = torch.exp(-x.abs())                 # always in (0, 1], can't overflow
+    return torch.where(x &gt;= 0, 1 / (1 + e), e / (1 + e))
+
+x = torch.linspace(-50, 50, 101)
+assert torch.allclose(sigmoid(x), torch.sigmoid(x))</code></pre>
+  <details><summary>✎ exercise: check \(\sigma' = \sigma(1-\sigma)\) with autograd, and find the max</summary>
+<pre><code>x = torch.linspace(-6, 6, 50, requires_grad=True)
+s = torch.sigmoid(x)
+s.sum().backward()                          # d(sum)/dx_i = σ'(x_i)
+assert torch.allclose(x.grad, (s * (1 - s)).detach())
+print(x.grad.max())                         # ≈ 0.25, at x = 0. that's the ceiling.</code></pre>
+  </details>
+</div>
+
+<!-- ============ TANH ============ -->
+<div class="card" id="tanh" style="--accent:var(--mint)">
+  <div class="head"><h3>tanh</h3><span class="chip" style="--chip:var(--mint-bg)">sigmoid's centred sibling</span><span class="chip" style="--chip:var(--mint-bg)">rnn / lstm states</span></div>
+  <p class="vibe">"same squish, but it finally learned where zero is."</p>
+  <div class="grid">
+    <div>
+      <div class="formula">$$\tanh(x)=2\sigma(2x)-1,\qquad \tanh'(x)=1-\tanh^2(x)$$</div>
+      <ul class="tight">
+        <li class="pro">zero-centred, and \(\max \tanh' = 1\) at 0, so near the origin it's basically the identity.</li>
+        <li class="pro">bounded in \((-1,1)\), so recurrent states can't blow up.</li>
+        <li class="con">still saturates. once \(|x| \gtrsim 3\), \(\tanh' &lt; 0.01\).</li>
+      </ul>
+    </div>
+    <div><svg class="plot" data-act="tanh" viewBox="0 0 340 220"></svg>
+      <div class="legend"><span class="sw" style="border-color:var(--pink-d)"></span>f <span class="sw d" style="border-color:#8f7bd1"></span>f′</div></div>
+  </div>
+<pre><code>def tanh(x):
+    return 2 * torch.sigmoid(2 * x) - 1     # literally a rescaled, shifted sigmoid
+
+x = torch.randn(1000)
+assert torch.allclose(tanh(x), torch.tanh(x), atol=1e-6)</code></pre>
+</div>
+
+<!-- ============ VANISH ============ -->
+<h2 id="vanish">04 · vanishing gradients, in one slider</h2>
+<p>by the chain rule, the gradient reaching layer 1 of an \(L\)-layer net contains a product \(\prod_{\ell=1}^{L} f'(z_\ell)\,W_\ell\). ignore the weights for a moment and just look at the activation part, in the <em>best case</em>:</p>
+<div class="widget">
+  <div class="row"><label for="dep">depth \(L\): <b id="depv">10</b></label><input id="dep" type="range" min="1" max="40" value="10" style="flex:1"></div>
+  <div class="bars" id="depbars"></div>
+  <p class="muted" style="font-size:12.5px;margin:6px 0 0">bar length is log scale. sigmoid's best case is \(0.25^L\). tanh's best case is 1, but only if every unit sits exactly at 0. relu is exactly 1 on every active path, every time.</p>
+</div>
+<p>this is the real reason relu won around 2011–2012: not that it's clever, but that its derivative is boring. 1 is the best number to multiply by many times.</p>
+
+<!-- ============ RELU ============ -->
+<div class="card" id="relu">
+  <div class="head"><h3>relu</h3><span class="chip">the default</span><span class="chip">cnns · mlps</span></div>
+  <p class="vibe">"negative? not on the list. positive? come right in, unchanged."</p>
+  <div class="grid">
+    <div>
+      <div class="formula">$$\mathrm{relu}(x)=\max(0,x),\qquad \mathrm{relu}'(x)=\mathbf{1}[x&gt;0]$$</div>
+      <ul class="tight">
+        <li class="pro">gradient is exactly 1 when active, so no vanishing along active paths.</li>
+        <li class="pro">sparse: about half the units output exact zeros, which is cheap and acts like a per-input sub-network.</li>
+        <li class="pro">just a comparison, no exp.</li>
+        <li class="con"><b>dying relu:</b> if a unit's pre-activation is negative for every input (bad init, huge lr step), its gradient is 0 forever.</li>
+        <li class="con">not differentiable at 0. pytorch just uses \(f'(0)=0\), and in practice nobody lands exactly on 0.</li>
+      </ul>
+    </div>
+    <div><svg class="plot" data-act="relu" viewBox="0 0 340 220"></svg>
+      <div class="legend"><span class="sw" style="border-color:var(--pink-d)"></span>f <span class="sw d" style="border-color:#8f7bd1"></span>f′</div></div>
+  </div>
+<pre><code>def relu(x):
+    return x.clamp(min=0)                   # or torch.maximum(x, torch.zeros_like(x))
+
+# sparsity check: how many units are "off" after a random layer?
+layer = torch.nn.Linear(512, 512)
+h = relu(layer(torch.randn(64, 512)))
+print((h == 0).float().mean())              # ≈ 0.5</code></pre>
+  <details><summary>✎ exercise: write relu as a custom <code>autograd.Function</code> (forward and backward by hand) and gradcheck it</summary>
+<pre><code>class MyReLU(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, x):
+        ctx.save_for_backward(x)            # we need x to know where the gate was open
+        return x.clamp(min=0)
+
+    @staticmethod
+    def backward(ctx, grad_out):
+        x, = ctx.saved_tensors
+        return grad_out * (x &gt; 0).to(grad_out.dtype)   # pass gradient through iff x &gt; 0
+
+x = torch.randn(8, dtype=torch.double, requires_grad=True)   # gradcheck wants float64
+print(torch.autograd.gradcheck(MyReLU.apply, (x,)))          # True</code></pre>
+  <p class="muted" style="margin:0 0 6px">notice backward is a <em>mask</em>. relu is a gate that routes gradients, which is why it trains so cleanly.</p>
+  </details>
+</div>
+
+<!-- ============ LEAKY ============ -->
+<div class="card" id="leaky" style="--accent:var(--peach)">
+  <div class="head"><h3>leaky relu / prelu</h3><span class="chip" style="--chip:var(--peach-bg)">relu, but forgiving</span></div>
+  <p class="vibe">"you can come back from the dead, slowly."</p>
+  <div class="grid">
+    <div>
+      <div class="formula">$$f(x)=\begin{cases}x & x&gt;0\\ a\,x & x\le 0\end{cases}\qquad f'(x)\in\{1,\,a\}$$</div>
+      <ul class="tight">
+        <li class="pro">gradient is never exactly 0, so dead units can recover.</li>
+        <li class="pro"><b>prelu</b> learns \(a\) per channel, nearly free.</li>
+        <li class="con">loses exact sparsity. gains are often small, so it's a fix, not a revolution.</li>
+      </ul>
+      <p class="muted" style="font-size:12.5px">plot uses \(a=0.1\) so you can see the slope. the usual default is \(0.01\).</p>
+    </div>
+    <div><svg class="plot" data-act="leaky" viewBox="0 0 340 220"></svg>
+      <div class="legend"><span class="sw" style="border-color:var(--pink-d)"></span>f <span class="sw d" style="border-color:#8f7bd1"></span>f′</div></div>
+  </div>
+<pre><code>def leaky_relu(x, a=0.01):
+    return torch.where(x &gt; 0, x, a * x)
+
+prelu = torch.nn.PReLU(num_parameters=1, init=0.25)   # a is a learnable parameter</code></pre>
+</div>
+
+<!-- ============ GELU ============ -->
+<div class="card" id="gelu" style="--accent:var(--butter)">
+  <div class="head"><h3>gelu</h3><span class="chip" style="--chip:var(--butter-bg)">smooth relu</span><span class="chip" style="--chip:var(--butter-bg)">bert · gpt-2/3 · vit</span></div>
+  <p class="vibe">"relu, but it makes decisions with probability instead of a hard rule."</p>
+  <div class="grid">
+    <div>
+      <div class="formula">$$\mathrm{gelu}(x)=x\,\Phi(x),\qquad \mathrm{gelu}'(x)=\Phi(x)+x\,\varphi(x)$$</div>
+      <p style="margin:4px 0">\(\Phi\) is the standard normal cdf and \(\varphi\) its pdf.</p>
+      <ul class="tight">
+        <li class="pro">smooth everywhere, so optimisation is better-conditioned than relu's kink.</li>
+        <li class="pro">small negative inputs leak a little signal (dips to ≈ −0.17 near \(x\approx-0.75\)).</li>
+        <li class="con">needs erf, or a tanh approximation, so it costs a bit more than relu.</li>
+      </ul>
+    </div>
+    <div><svg class="plot" data-act="gelu" viewBox="0 0 340 220"></svg>
+      <div class="legend"><span class="sw" style="border-color:var(--pink-d)"></span>f <span class="sw d" style="border-color:#8f7bd1"></span>f′ <span class="sw" style="border-color:#ccc" class="sw d"></span>relu</div></div>
+  </div>
+  <p><b>the intuition:</b> imagine a dropout-ish mask \(m\sim\mathrm{Bernoulli}(\Phi(x))\). big inputs are almost always kept and very negative ones are almost always dropped. gelu is the expected value: \(\mathbb{E}[x\,m] = x\,\Phi(x)\). it's relu where the on/off decision depends smoothly on how large \(x\) is.</p>
+<pre><code>import math
+import torch.nn.functional as F
+
+def gelu(x):
+    return 0.5 * x * (1 + torch.erf(x / math.sqrt(2)))         # x · Φ(x)
+
+def gelu_tanh(x):                                               # the fast approx gpt-2 used
+    return 0.5 * x * (1 + torch.tanh(math.sqrt(2 / math.pi) * (x + 0.044715 * x**3)))
+
+x = torch.randn(1000)
+assert torch.allclose(gelu(x), F.gelu(x), atol=1e-6)
+assert torch.allclose(gelu_tanh(x), F.gelu(x, approximate="tanh"), atol=1e-6)</code></pre>
+  <details><summary>✎ exercise: recover gelu by monte carlo from random masks</summary>
+<pre><code>x = torch.tensor([-1.0, 0.0, 0.5, 2.0])
+phi = 0.5 * (1 + torch.erf(x / math.sqrt(2)))             # keep-probability Φ(x)
+masks = torch.bernoulli(phi.expand(100_000, -1))           # 100k random gates
+print((x * masks).mean(0))   # ≈ [-0.156, 0.000, 0.345, 1.954]
+print(F.gelu(x))             #   [-0.159, 0.000, 0.346, 1.955]</code></pre>
+  </details>
+</div>
+
+<!-- ============ SILU ============ -->
+<div class="card" id="silu" style="--accent:var(--mint)">
+  <div class="head"><h3>silu / swish</h3><span class="chip" style="--chip:var(--mint-bg)">self-gated</span><span class="chip" style="--chip:var(--mint-bg)">efficientnet · inside swiglu</span></div>
+  <p class="vibe">"i gate myself, with myself."</p>
+  <div class="grid">
+    <div>
+      <div class="formula">$$\mathrm{silu}(x)=x\,\sigma(x),\qquad \mathrm{silu}'(x)=\sigma(x)\big(1+x(1-\sigma(x))\big)$$</div>
+      <ul class="tight">
+        <li class="pro">same shape as gelu (swap \(\Phi\) for \(\sigma\)), and cheaper.</li>
+        <li class="pro"><b>non-monotonic:</b> there's a small dip to ≈ −0.278 at \(x\approx-1.28\). this "negative bump" gives a richer gradient signal than relu's flat zero.</li>
+        <li class="pro">found by automated search (ramachandran et al., 2017), which is fun.</li>
+      </ul>
+    </div>
+    <div><svg class="plot" data-act="silu" viewBox="0 0 340 220"></svg>
+      <div class="legend"><span class="sw" style="border-color:var(--pink-d)"></span>f <span class="sw d" style="border-color:#8f7bd1"></span>f′ <span class="sw" style="border-color:#ccc" class="sw d"></span>gelu</div></div>
+  </div>
+<pre><code>def silu(x):
+    return x * torch.sigmoid(x)
+
+x = torch.linspace(-5, 5, 10001)
+y = silu(x)
+print(x[y.argmin()], y.min())               # ≈ -1.28, -0.278 : the little dip</code></pre>
+</div>
+
+<!-- ============ SWIGLU ============ -->
+<div class="card" id="swiglu" style="--accent:var(--lav)">
+  <div class="head"><h3>swiglu</h3><span class="chip" style="--chip:var(--lav-bg)">a whole block, not a function</span><span class="chip" style="--chip:var(--lav-bg)">llama · mistral · mixtral experts</span></div>
+  <p class="vibe">"why have one projection when two can negotiate?"</p>
+  <div class="formula">$$\mathrm{FFN}_{\mathrm{SwiGLU}}(x)=W_{\text{down}}\Big(\mathrm{silu}(W_{\text{gate}}\,x)\;\odot\;W_{\text{up}}\,x\Big)$$</div>
+  <svg viewBox="0 0 640 150" style="width:100%;height:auto;display:block;margin:6px 0" aria-label="swiglu block diagram">
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>
+    <g font-family="ui-monospace,Menlo,monospace" font-size="13" text-anchor="middle">
+      <rect x="10" y="57" width="50" height="34" rx="8" fill="#fafafa" stroke="#ddd"/><text x="35" y="79">x</text>
+      <path d="M60,74 C90,74 90,35 120,35" fill="none" stroke="#999" marker-end="url(#ar)"/>
+      <path d="M60,74 C90,74 90,113 120,113" fill="none" stroke="#999" marker-end="url(#ar)"/>
+      <rect x="122" y="18" width="100" height="34" rx="8" fill="#f3effc" stroke="#c9b8f0"/><text x="172" y="40">W_gate</text>
+      <rect x="122" y="96" width="100" height="34" rx="8" fill="#eef9f4" stroke="#a8dcc8"/><text x="172" y="118">W_up</text>
+      <path d="M222,35 L262,35" stroke="#999" marker-end="url(#ar)"/>
+      <rect x="264" y="18" width="70" height="34" rx="8" fill="#fdf3f7" stroke="#f7c6d9"/><text x="299" y="40">silu</text>
+      <path d="M334,35 C370,35 370,66 392,70" fill="none" stroke="#999" marker-end="url(#ar)"/>
+      <path d="M222,113 C320,113 370,82 392,78" fill="none" stroke="#999" marker-end="url(#ar)"/>
+      <circle cx="410" cy="74" r="17" fill="#fdf8e6" stroke="#f6e3a1"/><text x="410" y="79">⊙</text>
+      <path d="M427,74 L466,74" stroke="#999" marker-end="url(#ar)"/>
+      <rect x="468" y="57" width="100" height="34" rx="8" fill="#fef1ea" stroke="#f8c9b0"/><text x="518" y="79">W_down</text>
+      <path d="M568,74 L606,74" stroke="#999" marker-end="url(#ar)"/><text x="622" y="79">y</text>
+      <text x="299" y="70" font-size="11" fill="#999">"how much?"</text>
+      <text x="172" y="146" font-size="11" fill="#999">"what?"</text>
+    </g>
+  </svg>
+  <p>one branch decides <em>what</em> to write (\(W_{\text{up}}x\)), the other decides <em>how much</em> of each feature to let through (\(\mathrm{silu}(W_{\text{gate}}x)\)). the product is multiplicative, so the block can express feature interactions that "activation after one matmul" can't. shazeer (2020) found it consistently beats relu/gelu ffns at equal compute, and nobody has a fully satisfying theory for why. the paper itself shrugs and credits "divine benevolence".</p>
+<pre><code>class SwiGLU(nn.Module):
+    def __init__(self, d, hidden):
+        super().__init__()
+        self.w_gate = nn.Linear(d, hidden, bias=False)
+        self.w_up   = nn.Linear(d, hidden, bias=False)
+        self.w_down = nn.Linear(hidden, d, bias=False)
+
+    def forward(self, x):
+        return self.w_down(F.silu(self.w_gate(x)) * self.w_up(x))
+
+d = 512
+ffn = SwiGLU(d, hidden=int(2 * 4 * d / 3))  # 3 matrices instead of 2 → shrink hidden by 2/3
+y = ffn(torch.randn(2, 10, d))              # same param count as a classic 4d relu ffn</code></pre>
+  <p class="muted">that \(\tfrac{2}{3}\cdot 4d\) trick is why llama's ffn dims look odd (e.g. 11008 for \(d=4096\), rounded up to a multiple of 256).</p>
+</div>
+
+<!-- ============ SOFTMAX ============ -->
+<div class="card" id="softmax">
+  <div class="head"><h3>softmax</h3><span class="chip">not elementwise!</span><span class="chip">classifier heads · attention · sampling</span></div>
+  <p class="vibe">"a soft, differentiable argmax. everyone gets a share, the loudest gets the most."</p>
+  <div class="formula">$$\mathrm{softmax}(z)_i=\frac{e^{z_i/T}}{\sum_j e^{z_j/T}},\qquad \frac{\partial p_i}{\partial z_j}=p_i(\delta_{ij}-p_j)\;\;\Rightarrow\;\; J=\mathrm{diag}(p)-pp^\top \;(T{=}1)$$</div>
+  <ul class="tight">
+    <li><b>shift-invariant:</b> \(\mathrm{softmax}(z+c)=\mathrm{softmax}(z)\). only differences between logits matter, which is exactly what makes the max-subtraction trick free.</li>
+    <li><b>temperature</b> \(T\): \(T\to0\) gives a one-hot argmax, \(T\to\infty\) gives uniform. llm sampling uses this directly.</li>
+    <li><b>with cross-entropy</b> the gradient w.r.t. logits collapses to \(p-y\). that's why you always pass <em>logits</em> to <code>F.cross_entropy</code> and never softmax yourself first.</li>
+  </ul>
+
+  <div class="widget">
+    <div class="row" style="gap:6px">logits:
+      <input class="logit" type="number" step="0.5" value="2.0" aria-label="logit cat">
+      <input class="logit" type="number" step="0.5" value="1.0" aria-label="logit dog">
+      <input class="logit" type="number" step="0.5" value="0.1" aria-label="logit owl">
+      <input class="logit" type="number" step="0.5" value="-1.0" aria-label="logit eel">
+    </div>
+    <div class="row" style="margin-top:8px"><label for="temp" style="min-width:110px">temperature <b id="tempv">1.00</b></label><input id="temp" style="flex:1" type="range" min="0.05" max="5" step="0.05" value="1"></div>
+    <div class="row"><label for="shift" style="min-width:110px">shift all by <b id="shiftv">0</b></label><input id="shift" style="flex:1" type="range" min="-50" max="50" step="1" value="0"></div>
+    <div class="bars" id="smbars"></div>
+    <div class="muted" style="font-size:12.5px" id="smstats"></div>
+  </div>
+
+<pre><code>def softmax(z, dim=-1, T=1.0):
+    z = z / T
+    z = z - z.max(dim=dim, keepdim=True).values    # shift-invariant → free numerical stability
+    e = z.exp()
+    return e / e.sum(dim=dim, keepdim=True)
+
+def log_softmax(z, dim=-1):
+    return z - torch.logsumexp(z, dim=dim, keepdim=True)   # never exp-then-log
+
+z = torch.tensor([[1000.0, 1001.0, 1002.0]])
+print(softmax(z))                   # tensor([[0.0900, 0.2447, 0.6652]])
+print(z.exp() / z.exp().sum())      # tensor([[nan, nan, nan]])  ← the naive way</code></pre>
+  <details><summary>✎ exercise: prove (numerically) that ∂CE/∂z = p − y</summary>
+<pre><code>z = torch.randn(5, requires_grad=True)
+y = torch.tensor(2)
+loss = F.cross_entropy(z[None], y[None])   # takes raw logits
+loss.backward()
+
+p = torch.softmax(z, -1).detach()
+assert torch.allclose(z.grad, p - F.one_hot(y, 5).float(), atol=1e-6)</code></pre>
+  </details>
+  <details><summary>✎ exercise: check the jacobian diag(p) − ppᵀ</summary>
+<pre><code>z = torch.randn(5)
+J = torch.autograd.functional.jacobian(lambda z: torch.softmax(z, -1), z)
+p = torch.softmax(z, -1)
+assert torch.allclose(J, torch.diag(p) - torch.outer(p, p), atol=1e-6)
+# bonus: J @ ones == 0. why? (hint: shift-invariance)</code></pre>
+  </details>
+</div>
+
+<!-- ============ ZOO ============ -->
+<h2 id="zoo">05 · exercise: the activation zoo</h2>
+<p>same 8-layer mlp, same seed, same optimizer. the only thing that changes is the activation. fit \(\sin 2x\) and watch who learns and who gets stuck.</p>
+<pre><code>import torch, torch.nn as nn, torch.nn.functional as F
+
+def make_mlp(act, depth=8, width=64):
+    layers, d = [], 1
+    for _ in range(depth):
+        layers += [nn.Linear(d, width), act()]
+        d = width
+    return nn.Sequential(*layers, nn.Linear(d, 1))
+
+x = torch.linspace(-3, 3, 256)[:, None]
+y = torch.sin(2 * x)
+
+for act in [nn.Sigmoid, nn.Tanh, nn.ReLU, nn.GELU, nn.SiLU]:
+    torch.manual_seed(0)
+    net = make_mlp(act)
+    opt = torch.optim.Adam(net.parameters(), lr=1e-3)
+    for step in range(2000):
+        loss = F.mse_loss(net(x), y)
+        opt.zero_grad(); loss.backward(); opt.step()
+    g = net[0].weight.grad.norm().item()
+    print(f"{act.__name__:8s} loss={loss.item():.4f}  |grad W1|={g:.2e}")</code></pre>
+<details><summary>👀 what i got (cpu, torch 2.x)</summary>
+<pre><code>Sigmoid  loss=0.2675  |grad W1|=8.96e-05
+Tanh     loss=0.0001  |grad W1|=2.67e-04
+ReLU     loss=0.0000  |grad W1|=3.14e-03
+GELU     loss=0.0000  |grad W1|=1.58e-04
+SiLU     loss=0.0000  |grad W1|=1.34e-03</code></pre>
+<p style="margin:0 0 6px">sigmoid is still at 0.27 after 2000 steps (always predicting 0 would score ≈ 0.52), and its first-layer gradient is the smallest of the five. that's vanishing gradients you can measure.</p>
+</details>
+<p><b>your turn:</b></p>
+<ul class="tight">
+  <li>push <code>depth</code> to 20. who survives? now add <code>nn.LayerNorm(width)</code> before each activation. who comes back?</li>
+  <li>swap the default init for <code>nn.init.kaiming_normal_(w, nonlinearity="relu")</code> on the relu net and <code>xavier_normal_</code> on tanh. compare first-layer grad norms.</li>
+  <li>log the fraction of dead relu units (zero for all 256 inputs) per layer, with lr = 1e-3 and then lr = 1e-1.</li>
+</ul>
+
+<!-- ============ CHEAT ============ -->
+<h2 id="cheat">06 · cheat sheet</h2>
+<table>
+  <tr><th>where</th><th>use</th><th>why</th></tr>
+  <tr><td>hidden layers, cnns, plain mlps</td><td>relu (leaky if units die)</td><td>cheap, non-saturating, sparse</td></tr>
+  <tr><td>transformer ffn</td><td>gelu → swiglu</td><td>smooth and gated, empirically better per flop</td></tr>
+  <tr><td>gates, binary outputs</td><td>sigmoid</td><td>a soft 0/1 switch, i.e. a probability</td></tr>
+  <tr><td>rnn / lstm state</td><td>tanh</td><td>zero-centred and bounded</td></tr>
+  <tr><td>multiclass head, attention, sampling</td><td>softmax (+ temperature)</td><td>a distribution over options. pair it with ce on logits</td></tr>
+  <tr><td>regression output</td><td>nothing (identity)</td><td>don't squash the thing you're predicting</td></tr>
+</table>
+
+<footer><hr>made with plain html. plots are hand-rolled svg, maths by katex. found a mistake? <a href="https://github.com/DoniaGasmii">tell me</a>.</footer>
+</div>
+
+<script>
+/* ---------- math ---------- */
+const sig = x => 1/(1+Math.exp(-x));
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);
+  const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+const Phi = x => 0.5*(1+erf(x/Math.SQRT2));
+const phi = x => Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+const ACT = {
+  sigmoid:{f:sig, df:x=>{const s=sig(x);return s*(1-s)}, x:[-6,6], y:[-0.2,1.15], step:2},
+  tanh:{f:Math.tanh, df:x=>1-Math.tanh(x)**2, x:[-4,4], y:[-1.25,1.25], step:1},
+  relu:{f:x=>Math.max(0,x), df:x=>x>0?1:0, x:[-3,3], y:[-0.6,3], step:1},
+  leaky:{f:x=>x>0?x:0.1*x, df:x=>x>0?1:0.1, x:[-3,3], y:[-0.6,3], step:1},
+  gelu:{f:x=>x*Phi(x), df:x=>Phi(x)+x*phi(x), x:[-3,3], y:[-0.6,3], step:1, ghost:x=>Math.max(0,x)},
+  silu:{f:x=>x*sig(x), df:x=>{const s=sig(x);return s*(1+x*(1-s))}, x:[-5,3], y:[-0.6,3], step:1, ghost:x=>x*Phi(x)},
+};
+const PINK="#d9668f", LAV="#8f7bd1";
+const NS="http://www.w3.org/2000/svg";
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+const fmt=v=>(Math.abs(v)<1e-9?0:v).toFixed(3);
+
+/* ---------- generic plot ---------- */
+function plot(svg, cfg){
+  const vb=svg.viewBox.baseVal, W=vb.width, H=vb.height, P=26;
+  const [x0,x1]=cfg.x, [y0,y1]=cfg.y;
+  const sx=x=>P+(x-x0)/(x1-x0)*(W-2*P), sy=y=>H-P-(y-y0)/(y1-y0)*(H-2*P);
+  svg.innerHTML="";
+  const g=el("g",{},svg), st=cfg.step||1;
+  for(let v=Math.ceil(x0/st)*st; v<=x1+1e-9; v+=st){
+    el("line",{x1:sx(v),x2:sx(v),y1:P,y2:H-P,stroke:"#f3f3f3"},g);
+    const t=el("text",{x:sx(v),y:H-P+14,"font-size":10,"text-anchor":"middle",fill:"#aaa","font-family":"ui-monospace,monospace"},g); t.textContent=+v.toFixed(2);
+  }
+  const yst=cfg.ystep||(y1-y0>3?1:0.5);
+  for(let v=Math.ceil(y0/yst)*yst; v<=y1+1e-9; v+=yst){
+    el("line",{x1:P,x2:W-P,y1:sy(v),y2:sy(v),stroke:"#f3f3f3"},g);
+    const t=el("text",{x:P-5,y:sy(v)+3,"font-size":10,"text-anchor":"end",fill:"#aaa","font-family":"ui-monospace,monospace"},g); t.textContent=+v.toFixed(2);
+  }
+  if(y0<0&&y1>0) el("line",{x1:P,x2:W-P,y1:sy(0),y2:sy(0),stroke:"#ccc"},g);
+  if(x0<0&&x1>0) el("line",{x1:sx(0),x2:sx(0),y1:P,y2:H-P,stroke:"#ccc"},g);
+  const clip="c"+Math.random().toString(36).slice(2);
+  el("rect",{x:P,y:P,width:W-2*P,height:H-2*P},el("clipPath",{id:clip},svg));
+  const curves=el("g",{"clip-path":`url(#${clip})`},svg);
+  const path=(f,attrs,n=300)=>{let d="";for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;d+=(i?"L":"M")+sx(x).toFixed(1)+","+sy(f(x)).toFixed(1);}
+    return el("path",Object.assign({d,fill:"none","stroke-linejoin":"round"},attrs),curves);};
+  (cfg.lines||[]).forEach(l=>path(l.f,{stroke:l.color,"stroke-width":l.w||2.2,"stroke-dasharray":l.dash||""}));
+  (cfg.dots||[]).forEach(p=>el("circle",{cx:sx(p[0]),cy:sy(p[1]),r:p[4]||3,fill:p[3]||"#fff",stroke:p[2]||PINK,"stroke-width":1.5},curves));
+  if(cfg.hover){
+    const hl=el("line",{y1:P,y2:H-P,stroke:"#ddd","stroke-dasharray":"3 3",visibility:"hidden"},svg);
+    const dots=cfg.hover.map(h=>el("circle",{r:3.5,fill:h.color,visibility:"hidden"},svg));
+    const txt=el("text",{x:P+6,y:P+12,"font-size":11,fill:"#666","font-family":"ui-monospace,monospace"},svg);
+    const move=ev=>{const r=svg.getBoundingClientRect();const cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
+      const px=(cx-r.left)/r.width*W; if(px<P||px>W-P)return; const x=x0+(px-P)/(W-2*P)*(x1-x0);
+      hl.setAttribute("x1",px);hl.setAttribute("x2",px);hl.setAttribute("visibility","visible");
+      txt.textContent="x="+x.toFixed(2)+"  "+cfg.hover.map(h=>h.name+"="+fmt(h.f(x))).join("  ");
+      cfg.hover.forEach((h,i)=>{const y=h.f(x);dots[i].setAttribute("cx",px);dots[i].setAttribute("cy",Math.min(H-P,Math.max(P,sy(y))));dots[i].setAttribute("visibility","visible");});};
+    const leave=()=>{hl.setAttribute("visibility","hidden");dots.forEach(d=>d.setAttribute("visibility","hidden"));txt.textContent="";};
+    svg.addEventListener("mousemove",move);svg.addEventListener("touchmove",e=>{move(e);e.preventDefault();},{passive:false});
+    svg.addEventListener("mouseleave",leave);svg.addEventListener("touchend",leave);
+  }
+}
+
+document.querySelectorAll("svg.plot[data-act]").forEach(svg=>{
+  const a=ACT[svg.dataset.act], lines=[];
+  if(a.ghost) lines.push({f:a.ghost,color:"#ccc",dash:"4 4",w:1.5});
+  lines.push({f:a.df,color:LAV,dash:"6 4",w:1.8},{f:a.f,color:PINK,w:2.4});
+  plot(svg,{x:a.x,y:a.y,step:a.step,lines,hover:[{name:"f",f:a.f,color:PINK},{name:"f′",f:a.df,color:LAV}]});
+});
+
+/* ---------- step vs sigmoid ---------- */
+(function(){
+  const Z=document.getElementById("pz"), D=document.getElementById("pdz"), out=document.getElementById("stepout");
+  const step=z=>z>0?1:0, GR="#aaa";
+  const draw=()=>{
+    const z=+Z.value, dz=+D.value, z2=z+dz;
+    document.getElementById("pzv").textContent=z.toFixed(2); document.getElementById("pdzv").textContent=dz.toFixed(2);
+    const sa=step(z), sb=step(z2), ga=sig(z), gb=sig(z2), gp=ga*(1-ga);
+    plot(document.getElementById("stepplot"),{x:[-6,6],y:[-0.15,1.15],step:1,ystep:0.5,
+      lines:[{f:step,color:"#ccc",w:2.2},{f:sig,color:PINK,w:2.4}],
+      dots:[[z,sa,GR,"#fff",4.5],[z2,sb,GR,GR,4.5],[z,ga,PINK,"#fff",4.5],[z2,gb,PINK,PINK,4.5]],
+      hover:[{name:"step",f:step,color:GR},{name:"σ",f:sig,color:PINK}]});
+    const verdict=sb-sa===0?"nothing happened 😐":"total flip 😱";
+    out.innerHTML=`<div>step&nbsp;&nbsp;&nbsp;: a = ${sa} → ${sb}, Δa = <b>${sb-sa}</b>, f′(z) = ${z===0?"undefined":"0"} &nbsp;· ${verdict}</div>
+      <div style="margin-top:4px">sigmoid: a = ${ga.toFixed(3)} → ${gb.toFixed(3)}, Δa = <b>${(gb-ga).toFixed(3)}</b>, σ′(z)·Δz = ${(gp*dz).toFixed(3)} &nbsp;· proportional, signed, informative 🙂</div>`;
+  };
+  [Z,D].forEach(i=>i.addEventListener("input",draw)); draw();
+})();
+
+/* ---------- relu kinks ---------- */
+(function(){
+  const svg=document.getElementById("kinks"), s=document.getElementById("kn");
+  const draw=()=>{
+    const N=+s.value; document.getElementById("knv").textContent=N;
+    const a=-Math.PI,b=Math.PI, t=[...Array(N+1)].map((_,i)=>a+(b-a)*i/N), y=t.map(Math.sin);
+    const m=t.slice(0,-1).map((_,i)=>(y[i+1]-y[i])/(t[i+1]-t[i]));
+    const f=x=>{let v=y[0]+m[0]*(x-t[0]);for(let i=1;i<N;i++)v+=(m[i]-m[i-1])*Math.max(0,x-t[i]);return v;};
+    let err=0;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400;err=Math.max(err,Math.abs(f(x)-Math.sin(x)));}
+    document.getElementById("kerr").textContent="· max error "+err.toFixed(3);
+    plot(svg,{x:[a,b],y:[-1.3,1.3],step:1,ystep:0.5,lines:[{f:Math.sin,color:"#bbb",dash:"5 4",w:1.6},{f,color:PINK,w:2.4}],
+      dots:t.slice(1,-1).map((k,i)=>[k,y[i+1]]),hover:[{name:"sin",f:Math.sin,color:"#bbb"},{name:"relu-sum",f,color:PINK}]});
+  };
+  s.addEventListener("input",draw); draw();
+})();
+
+/* ---------- depth ---------- */
+(function(){
+  const s=document.getElementById("dep"), box=document.getElementById("depbars");
+  const rows=[["sigmoid",L=>Math.pow(0.25,L),"lav"],["tanh",()=>1,"mint"],["relu",()=>1,""]];
+  const draw=()=>{const L=+s.value;document.getElementById("depv").textContent=L;
+    box.innerHTML=rows.map(([n,f,c])=>{const v=f(L);const w=Math.max(1.5,(1+Math.log10(v)/25)*100);
+      return `<div class="bar"><span>${n}</span><div><div class="t ${c}" style="width:${w}%"></div></div><span>${v===1?"1":v.toExponential(1)}</span></div>`;}).join("");};
+  s.addEventListener("input",draw); draw();
+})();
+
+/* ---------- softmax ---------- */
+(function(){
+  const names=["cat","dog","owl","eel"], cls=["","lav","mint","butter"];
+  const ins=[...document.querySelectorAll(".logit")], T=document.getElementById("temp"), S=document.getElementById("shift");
+  const draw=()=>{
+    const t=+T.value, c=+S.value; document.getElementById("tempv").textContent=t.toFixed(2); document.getElementById("shiftv").textContent=c;
+    const z=ins.map(i=>(+i.value||0)+c), zt=z.map(v=>v/t), mx=Math.max(...zt), e=zt.map(v=>Math.exp(v-mx)), Z=e.reduce((a,b)=>a+b,0), p=e.map(v=>v/Z);
+    const H=-p.reduce((a,q)=>a+(q>0?q*Math.log2(q):0),0);
+    document.getElementById("smbars").innerHTML=p.map((q,i)=>`<div class="bar"><span>${names[i]}</span><div><div class="t ${cls[i]}" style="width:${(q*100).toFixed(1)}%"></div></div><span>${q.toFixed(3)}</span></div>`).join("");
+    document.getElementById("smstats").textContent=`entropy = ${H.toFixed(2)} bits (max 2.00) · raw logits now [${z.map(v=>v.toFixed(1)).join(", ")}] and the bars didn't care about the shift`;
+  };
+  [...ins,T,S].forEach(i=>i.addEventListener("input",draw)); draw();
+})();
+
+/* ---------- code: highlight + copy ---------- */
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const RX=/(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(def|return|class|import|from|as|for|in|if|else|lambda|with|assert|None|True|False|self|super)\b|\b(\d[\d_]*\.?\d*(?:e-?\d+)?)\b/gm;
+document.querySelectorAll("pre code").forEach(c=>{
+  const src=c.textContent; let out="",last=0,m;
+  while((m=RX.exec(src))){out+=esc(src.slice(last,m.index));
+    const cl=m[1]?"tk-c":m[2]?"tk-s":m[3]?"tk-k":"tk-n"; out+=`<span class="${cl}">${esc(m[0])}</span>`; last=RX.lastIndex;}
+  c.innerHTML=out+esc(src.slice(last));
+  const b=document.createElement("button");b.className="copy";b.textContent="copy";
+  b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(src).then(()=>{b.textContent="copied ♡";setTimeout(()=>b.textContent="copy",1200);});};
+  c.parentElement.appendChild(b);
+});
+
+/* ---------- katex ---------- */
+window.addEventListener("load",()=>{ if(window.renderMathInElement) renderMathInElement(document.body,{
+  delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}], ignoredTags:["script","noscript","style","textarea","pre","code"]});});
+</script>
+</body>
+</html>
