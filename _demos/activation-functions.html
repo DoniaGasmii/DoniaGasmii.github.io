@@ -79,17 +79,38 @@ assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 
 
 <p>so what does adding an activation function between layers actually buy us? let's take the simplest one, <b>relu</b>: \(\mathrm{relu}(x)=\max(0,x)\). it keeps positive values and turns negative ones into 0 (more on it <a href="#relu">below</a>). let's see what it can build.</p>
 
-<p><b>step 1: one relu is one bend.</b> a single hidden unit computes \(a\cdot\mathrm{relu}(x-t)\): flat, then a straight ramp. \(t\) says <em>where</em> the bend is, and \(a\) says how steep the ramp is (negative \(a\) flips it downward). play with it:</p>
+<p><b>step 1: one relu is one bend.</b> take the tiniest network possible: one number in, one hidden unit, one number out.</p>
+<svg viewBox="0 0 640 110" style="width:100%;height:auto;display:block;margin:6px 0" aria-label="tiny network: x, hidden relu unit, output">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>
+  <g font-family="ui-monospace,Menlo,monospace" font-size="13" text-anchor="middle">
+    <circle cx="70" cy="50" r="24" fill="#fafafa" stroke="#ddd"/><text x="70" y="55">x</text>
+    <text x="70" y="96" font-size="11" fill="#999">input</text>
+    <path d="M94,50 L262,50" stroke="#999" marker-end="url(#ar2)"/><text x="178" y="40" fill="#b4507c">× w, + b</text>
+    <rect x="264" y="26" width="120" height="48" rx="10" fill="#fdf3f7" stroke="#f7c6d9"/><text x="324" y="55">relu</text>
+    <text x="324" y="96" font-size="11" fill="#999">hidden unit</text>
+    <path d="M384,50 L540,50" stroke="#999" marker-end="url(#ar2)"/><text x="462" y="40" fill="#7c62c4">× a</text>
+    <circle cx="566" cy="50" r="24" fill="#fafafa" stroke="#ddd"/><text x="566" y="55">y</text>
+    <text x="566" y="96" font-size="11" fill="#999">output</text>
+  </g>
+</svg>
+<ul class="tight">
+  <li>\(x\) is the input, just one number (say, the size of a house).</li>
+  <li>the hidden unit computes \(\mathrm{relu}(w x + b)\): weight \(w\), bias \(b\), then relu.</li>
+  <li>the output multiplies that by its own weight \(a\): \(y = a\cdot\mathrm{relu}(wx+b)\).</li>
+</ul>
+<p>relu switches on exactly where \(wx+b\) crosses 0, i.e. at \(x = -b/w\). call that point \(t\). then (for \(w&gt;0\)) the same thing can be written as</p>
+<div class="formula">$$y \;=\; a\cdot\mathrm{relu}(wx+b) \;=\; \underbrace{a\,w}_{\text{slope}}\cdot\mathrm{relu}(x-t),\qquad t=-\tfrac{b}{w}$$</div>
+<p>so the shape is always the same: <b>flat (0) until \(x=t\), then a straight ramp</b>. the bias decides <em>where</em> the bend is, and the weights decide <em>how steep</em> the ramp is (a negative output weight flips it downward). below, \(w=1\) so the slope is just \(a\). move the sliders:</p>
 <div class="widget">
-  <div class="row"><label for="h1t" style="min-width:150px">where, \(t\): <b id="h1tv">0.0</b></label><input id="h1t" style="flex:1" type="range" min="-2.5" max="2.5" step="0.1" value="0"></div>
-  <div class="row"><label for="h1a" style="min-width:150px">steepness, \(a\): <b id="h1av">1.0</b></label><input id="h1a" style="flex:1" type="range" min="-2" max="2" step="0.1" value="1"></div>
+  <div class="row"><label for="h1t" style="min-width:210px">bend position \(t=-b/w\): <b id="h1tv">0.0</b></label><input id="h1t" style="flex:1" type="range" min="-2.5" max="2.5" step="0.1" value="0"></div>
+  <div class="row"><label for="h1a" style="min-width:210px">output weight \(a\): <b id="h1av">1.0</b></label><input id="h1a" style="flex:1" type="range" min="-2" max="2" step="0.1" value="1"></div>
   <svg class="plot" id="hinge1" viewBox="0 0 640 220"></svg>
 </div>
 
-<p><b>step 2: add them up.</b> each extra relu bends the line once more, at its own spot. \(K\) relus give a line with \(K\) bends, i.e. \(K{+}1\) straight pieces. with enough bends you can follow any smooth curve, the same way you can draw a circle with enough short straight strokes. that's the intuition behind "a neural net can approximate any function".</p>
+<p><b>step 2: add more hidden units.</b> now give the hidden layer \(K\) units, each with its own \(w, b\) (so its own bend \(t_i\)) and its own output weight \(a_i\). the output adds them all up: \(y = c + \sum_i a_i\,\mathrm{relu}(x - t_i)\). each extra unit bends the line once more, at its own spot. \(K\) relus give a line with \(K\) bends, i.e. \(K{+}1\) straight pieces. with enough bends you can follow any smooth curve, the same way you can draw a circle with enough short straight strokes. that's the intuition behind "a neural net can approximate any function".</p>
 <p>below, the grey dashed curve is a target function we want to match. the thin coloured lines are the individual relus, and the pink line is their sum (plus a straight line to start from). drag the slider:</p>
 <div class="widget">
-  <div class="row"><label for="kn" style="min-width:150px">relus: <b id="knv">3</b></label><input id="kn" style="flex:1" type="range" min="0" max="15" value="3"></div>
+  <div class="row"><label for="kn" style="min-width:150px">hidden units: <b id="knv">3</b></label><input id="kn" style="flex:1" type="range" min="0" max="15" value="3"></div>
   <svg class="plot" id="kinks" viewBox="0 0 640 260"></svg>
   <div class="legend"><span class="sw d" style="border-color:#bbb"></span>target <span class="sw" style="border-color:#c9b8f0"></span>each relu <span class="sw" style="border-color:var(--pink-d)"></span>sum <span class="muted" id="kerr"></span></div>
 </div>
@@ -113,7 +134,7 @@ assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 
 </div>
 
 <p>sigmoid is the step function, smoothed: \(\sigma(kz)\to\mathrm{step}(z)\) as \(k\to\infty\). it gives every nudge a small, proportional, signed response, so \(\sigma'(z)\) tells you which way to move and how much. that's exactly what gradient descent needs.</p>
-<div class="note"><b>honest footnote:</b> a <em>single</em> perceptron can still learn without gradients. the perceptron rule \(\mathbf{w}\leftarrow\mathbf{w}+\eta\,(y-\hat y)\,\mathbf{x}\) uses the error directly and never needs \(f'\) (it converges if the data is linearly separable). the step function really breaks with <b>hidden layers</b>: to know how a hidden weight affects the final loss, backprop multiplies derivatives through every activation, and one zero kills the whole chain. smooth activations are what made multi-layer training (backprop, 1986) work.</div>
+<div class="note"><b>to be honest though:</b> it's intuitive to explain this with a single perceptron, but a single perceptron doesn't actually need gradients. the perceptron rule \(\mathbf{w}\leftarrow\mathbf{w}+\eta\,(y-\hat y)\,\mathbf{x}\) uses the error directly and never needs \(f'\) (it converges if the data is linearly separable). the step function really breaks with <b>hidden layers</b>: to know how a hidden weight affects the final loss, backprop multiplies derivatives through every activation, and one zero kills the whole chain. smooth activations are what made multi-layer training (backprop, 1986) work.</div>
 <p>sigmoid fixed the step, but as we'll see, it brought its own problem. that's the story of everything that follows.</p>
 
 <!-- ============ GOOD ============ -->
@@ -124,8 +145,27 @@ assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 
   <li><b>doesn't saturate</b> (or saturates only on one side). flat regions mean \(f' \approx 0\) and no learning.</li>
   <li><b>roughly zero-centred outputs</b>, so the next layer's gradients don't all share one sign (that causes zig-zag updates).</li>
   <li><b>cheap</b>, because it runs on every single activation of every forward pass.</li>
-  <li><b>plays well with init.</b> xavier (\(\mathrm{Var}\,W = 1/\text{fan}_{in}\)) assumes something tanh-like, and he/kaiming (\(2/\text{fan}_{in}\)) has that factor 2 because relu zeroes half the inputs, so it halves the variance.</li>
+  <li><b>plays well with init.</b> the starting weights have to be scaled to match the activation, otherwise the signal shrinks or blows up layer after layer (see below).</li>
 </ul>
+<details><summary>✎ why does init depend on the activation? (the "factor 2" story)</summary>
+<p><b>the goal:</b> at the start of training, the numbers flowing through the network should stay roughly the same <em>size</em> from layer to layer. if each layer shrinks them a bit, after 20 layers they're basically 0. if each layer grows them a bit, they explode.</p>
+<p><b>one layer:</b> a unit computes \(z=\sum_{i=1}^{n} w_i x_i\), a sum of \(n\) inputs (\(n=\) fan-in). with random, zero-mean weights, the variances add up:</p>
+<div class="formula">$$\mathrm{Var}(z) = n\cdot\mathrm{Var}(w)\cdot\mathbb{E}[x^2]$$</div>
+<p>so if we pick \(\mathrm{Var}(w)=1/n\), the \(n\) cancels and \(z\) has the same size as its input. that's <b>xavier</b> init (roughly). it works for tanh, because tanh is ≈ the identity near 0 and passes the size through unchanged.</p>
+<p><b>now use relu.</b> about half of the \(z\)'s are negative and relu sets them to 0, so the output keeps only half of the "energy": \(\mathbb{E}[\mathrm{relu}(z)^2]=\tfrac12\mathrm{Var}(z)\). each layer halves the signal, and after 20 layers that's \(2^{-20}\approx 10^{-6}\).</p>
+<p><b>the fix:</b> make the weights twice as big in variance, \(\mathrm{Var}(w)=2/n\), so the ×2 cancels relu's ×½. that's <b>he / kaiming</b> init, and the whole reason for the 2.</p>
+<pre><code>x = torch.randn(1024, 512)
+for name, std in [("xavier 1/fan_in", (1/512)**0.5), ("he 2/fan_in", (2/512)**0.5)]:
+    h = x
+    for layer in range(20):
+        W = torch.randn(512, 512) * std
+        h = torch.relu(h @ W)
+    print(f"{name:16s} mean h^2 after 20 relu layers: {h.pow(2).mean():.2e}")
+
+# xavier 1/fan_in  mean h^2 after 20 relu layers: 7.31e-07   ← signal vanished
+# he 2/fan_in      mean h^2 after 20 relu layers: 7.51e-01   ← still alive</code></pre>
+<p class="muted" style="margin:0 0 6px">in pytorch: <code>nn.init.kaiming_normal_(w, nonlinearity="relu")</code> for relu nets, <code>nn.init.xavier_normal_(w)</code> for tanh. (real xavier uses \(2/(n_{in}+n_{out})\), a compromise between the forward and backward pass, but the idea is the same.)</p>
+</details>
 
 <!-- ============ SIGMOID ============ -->
 <div class="card" id="sigmoid" style="--bar:var(--lav)">
@@ -563,7 +603,7 @@ document.querySelectorAll("svg.plot[data-act]").forEach(svg=>{
     document.getElementById("h1tv").textContent=t.toFixed(1); document.getElementById("h1av").textContent=a.toFixed(1);
     const f=x=>a*Math.max(0,x-t);
     plot(document.getElementById("hinge1"),{x:[-3,3],y:[-3,3],step:1,ystep:1,lines:[{f,color:PINK,w:2.6}],
-      dots:[[t,0,PINK,PINK,4.5]],hover:[{name:"a·relu(x−t)",f,color:PINK}]});};
+      dots:[[t,0,PINK,PINK,4.5]],hover:[{name:"y",f,color:PINK}]});};
   [T,A].forEach(i=>i.addEventListener("input",draw)); draw();
 })();
 
