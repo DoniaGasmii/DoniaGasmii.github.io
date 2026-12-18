@@ -2,19 +2,9 @@
 title: activation functions
 date: 2026-12-18
 description: from the perceptron step to swiglu. why nonlinearity, intuition, interactive plots and pytorch exercises
-layout: null
 ---
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>activation functions · donia gasmi</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <style>
-  :root{
+   .af{font-size:14.5px;
     --ink:#1f1f1f; --muted:#7a7a7a; --line:#eee;
     --pink:#f7c6d9; --pink-d:#d9668f; --pink-bg:#fdf3f7;
     --lav:#c9b8f0; --lav-bg:#f3effc;
@@ -23,25 +13,10 @@ layout: null
     --peach:#f8c9b0; --peach-bg:#fef1ea;
     --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:#fff;color:var(--ink);font-family:var(--mono);font-size:14.5px;line-height:1.7}
-  .wrap{max-width:780px;margin:0 auto;padding:28px 20px 60px}
-  a{color:var(--pink-d);text-decoration:none;border-bottom:1px dashed var(--pink)}
-  a:hover{background:var(--pink-bg)}
-  nav{display:flex;flex-wrap:wrap;gap:18px;align-items:baseline;margin-bottom:8px}
-  nav .site{font-weight:700;color:var(--ink);border:0;margin-right:auto}
-  nav a.on{background:var(--pink-bg)}
-  hr{border:0;border-top:1px solid var(--line);margin:26px 0}
-  h1{font-size:26px;margin:8px 0 4px;letter-spacing:-.5px}
-  h2{font-size:18px;margin:38px 0 8px}
   h3{font-size:16px;margin:0}
   .sub{color:var(--muted);margin:0 0 6px}
-  .crumb{font-size:13px;color:var(--muted)}
-  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;padding:0;list-style:none}
-  .toc a{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;color:var(--ink)}
-  .toc a:hover{border-color:var(--pink);background:var(--pink-bg)}
   .card{border:1px solid var(--line);border-radius:14px;padding:18px 18px 8px;margin:22px 0;position:relative}
-  .card::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:4px;border-radius:4px;background:var(--accent,var(--pink))}
+  .card::before{content:"";position:absolute;left:-1px;top:16px;bottom:16px;width:4px;border-radius:4px;background:var(--bar,var(--pink))}
   .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:4px}
   .chip{font-size:11.5px;padding:1px 8px;border-radius:999px;background:var(--chip,var(--pink-bg));color:#555}
   .vibe{font-style:italic;color:#555;margin:4px 0 10px}
@@ -80,42 +55,11 @@ layout: null
   th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
   th{font-weight:600;background:#fafafa}
   .muted{color:var(--muted)}
-  footer{margin-top:40px;color:var(--muted);font-size:12.5px}
   kbd{font:12px var(--mono);border:1px solid #ddd;border-bottom-width:2px;border-radius:4px;padding:0 4px}
 </style>
-</head>
-<body>
-<div class="wrap">
 
-<nav>
-  <a class="site" href="https://doniagasmii.github.io/">donia gasmi</a>
-  <a href="https://doniagasmii.github.io/">about</a>
-  <a href="https://doniagasmii.github.io/papers/">papers</a>
-  <a href="https://doniagasmii.github.io/blog/">blog</a>
-  <a class="on" href="https://doniagasmii.github.io/demos/">demos</a>
-</nav>
-<hr>
-
-<div class="crumb"><a href="https://doniagasmii.github.io/demos/">← demos</a></div>
-<h1>activation functions</h1>
-<p class="sub">the tiny nonlinear bits that make deep learning actually deep. what they are, why they work, and how to write each one in a few lines of pytorch.</p>
-<ul class="toc">
-  <li><a href="#why">why bother</a></li>
-  <li><a href="#step">perceptron → sigmoid</a></li>
-  <li><a href="#good">what makes a good one</a></li>
-  <li><a href="#sigmoid">sigmoid</a></li>
-  <li><a href="#tanh">tanh</a></li>
-  <li><a href="#vanish">vanishing grads</a></li>
-  <li><a href="#relu">relu</a></li>
-  <li><a href="#leaky">leaky / prelu</a></li>
-  <li><a href="#gelu">gelu</a></li>
-  <li><a href="#silu">silu / swish</a></li>
-  <li><a href="#swiglu">swiglu</a></li>
-  <li><a href="#softmax">softmax</a></li>
-  <li><a href="#zoo">exercise: the zoo</a></li>
-  <li><a href="#cheat">cheat sheet</a></li>
-</ul>
-<p class="muted" style="font-size:12.5px;margin-top:10px">tip: hover (or drag a finger) over any plot to read off \(f(x)\) and \(f'(x)\).</p>
+<div class="af">
+<p class="sub">the tiny nonlinear bits of deep learning. what they are, why they work, and how to write each one in a few lines of pytorch.</p>
 
 <!-- ============ WHY ============ -->
 <h2 id="why">01 · why bother?</h2>
@@ -133,14 +77,23 @@ b = L3.weight @ (L2.weight @ L1.bias + L2.bias) + L3.bias
 x = torch.randn(16, 8)
 assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 layer 🫠</code></pre>
 
-<p>now add relus. each relu unit \(\max(0,\,w x - t)\) is a hinge, flat and then a ramp. a sum of hinges is a <b>piecewise linear</b> function, and with enough kinks you can trace any continuous curve. that's the universal-approximation intuition, and you can watch it happen here:</p>
+<p>so what does adding an activation function between layers actually buy us? let's take the simplest one, <b>relu</b>: \(\mathrm{relu}(x)=\max(0,x)\). it keeps positive values and turns negative ones into 0 (more on it <a href="#relu">below</a>). let's see what it can build.</p>
 
+<p><b>step 1: one relu is one bend.</b> a single hidden unit computes \(a\cdot\mathrm{relu}(x-t)\): flat, then a straight ramp. \(t\) says <em>where</em> the bend is, and \(a\) says how steep the ramp is (negative \(a\) flips it downward). play with it:</p>
 <div class="widget">
-  <div class="row"><label for="kn">relus: <b id="knv">4</b></label><input id="kn" type="range" min="1" max="16" value="4" style="flex:1"></div>
-  <svg class="plot" id="kinks" viewBox="0 0 640 260"></svg>
-  <div class="legend"><span class="sw" style="border-color:#bbb" class="sw d"></span>target \(\sin x\) <span class="sw" style="border-color:var(--pink-d)"></span>\(b + \sum_i a_i\,\mathrm{relu}(x-t_i)\) <span class="muted" id="kerr"></span></div>
+  <div class="row"><label for="h1t" style="min-width:150px">where, \(t\): <b id="h1tv">0.0</b></label><input id="h1t" style="flex:1" type="range" min="-2.5" max="2.5" step="0.1" value="0"></div>
+  <div class="row"><label for="h1a" style="min-width:150px">steepness, \(a\): <b id="h1av">1.0</b></label><input id="h1a" style="flex:1" type="range" min="-2" max="2" step="0.1" value="1"></div>
+  <svg class="plot" id="hinge1" viewBox="0 0 640 220"></svg>
 </div>
-<p class="muted">\(N\) relus = \(N\) kinks. a deep relu net does the same thing, but composing layers <em>folds</em> the input space, so the number of linear regions can grow exponentially with depth instead of linearly with width.</p>
+
+<p><b>step 2: add them up.</b> each extra relu bends the line once more, at its own spot. \(K\) relus give a line with \(K\) bends, i.e. \(K{+}1\) straight pieces. with enough bends you can follow any smooth curve, the same way you can draw a circle with enough short straight strokes. that's the intuition behind "a neural net can approximate any function".</p>
+<p>below, the grey dashed curve is a target function we want to match. the thin coloured lines are the individual relus, and the pink line is their sum (plus a straight line to start from). drag the slider:</p>
+<div class="widget">
+  <div class="row"><label for="kn" style="min-width:150px">relus: <b id="knv">3</b></label><input id="kn" style="flex:1" type="range" min="0" max="15" value="3"></div>
+  <svg class="plot" id="kinks" viewBox="0 0 640 260"></svg>
+  <div class="legend"><span class="sw d" style="border-color:#bbb"></span>target <span class="sw" style="border-color:#c9b8f0"></span>each relu <span class="sw" style="border-color:var(--pink-d)"></span>sum <span class="muted" id="kerr"></span></div>
+</div>
+<p class="muted">0 relus = a straight line, the best a purely linear model can do. here the bends are placed by hand, evenly spaced. a real network <em>learns</em> where to put them (\(t=-b/w\)) and how strong each one is, by gradient descent. depth helps too: each layer bends the output of the previous one, so a deep net gets far more bends out of the same number of units than a wide, shallow one.</p>
 
 
 <!-- ============ PERCEPTRON ============ -->
@@ -155,7 +108,7 @@ assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 
   <div class="row"><label for="pz" style="min-width:150px">current \(z\): <b id="pzv">-1.50</b></label><input id="pz" style="flex:1" type="range" min="-5" max="5" step="0.05" value="-1.5"></div>
   <div class="row"><label for="pdz" style="min-width:150px">nudge \(\Delta z\): <b id="pdzv">0.50</b></label><input id="pdz" style="flex:1" type="range" min="-2" max="2" step="0.05" value="0.5"></div>
   <svg class="plot" id="stepplot" viewBox="0 0 640 260"></svg>
-  <div class="legend"><span class="sw" style="border-color:#bbb"></span>step <span class="sw" style="border-color:var(--pink-d)"></span>sigmoid · hollow dot = before, filled = after nudge</div>
+  <div class="legend"><span class="sw" style="border-color:#6fa8dc"></span>step <span class="sw" style="border-color:var(--pink-d)"></span>sigmoid · hollow dot = before, filled = after nudge</div>
   <div class="bars" id="stepout" style="font-size:13px"></div>
 </div>
 
@@ -175,7 +128,7 @@ assert torch.allclose(deep_linear(x), x @ W.T + b, atol=1e-5)   # 3 layers == 1 
 </ul>
 
 <!-- ============ SIGMOID ============ -->
-<div class="card" id="sigmoid" style="--accent:var(--lav)">
+<div class="card" id="sigmoid" style="--bar:var(--lav)">
   <div class="head"><h3>sigmoid</h3><span class="chip" style="--chip:var(--lav-bg)">the ancestor</span><span class="chip" style="--chip:var(--lav-bg)">gates · binary outputs</span></div>
   <p class="vibe">"the step function, but it finally learned to compromise."</p>
   <div class="grid">
@@ -208,7 +161,7 @@ print(x.grad.max())                         # ≈ 0.25, at x = 0. that's the cei
 </div>
 
 <!-- ============ TANH ============ -->
-<div class="card" id="tanh" style="--accent:var(--mint)">
+<div class="card" id="tanh" style="--bar:var(--mint)">
   <div class="head"><h3>tanh</h3><span class="chip" style="--chip:var(--mint-bg)">sigmoid's centred sibling</span><span class="chip" style="--chip:var(--mint-bg)">rnn / lstm states</span></div>
   <p class="vibe">"same squish, but it finally learned where zero is."</p>
   <div class="grid">
@@ -284,7 +237,7 @@ print(torch.autograd.gradcheck(MyReLU.apply, (x,)))          # True</code></pre>
 </div>
 
 <!-- ============ LEAKY ============ -->
-<div class="card" id="leaky" style="--accent:var(--peach)">
+<div class="card" id="leaky" style="--bar:var(--peach)">
   <div class="head"><h3>leaky relu / prelu</h3><span class="chip" style="--chip:var(--peach-bg)">relu, but forgiving</span></div>
   <p class="vibe">"you can come back from the dead, slowly."</p>
   <div class="grid">
@@ -307,7 +260,7 @@ prelu = torch.nn.PReLU(num_parameters=1, init=0.25)   # a is a learnable paramet
 </div>
 
 <!-- ============ GELU ============ -->
-<div class="card" id="gelu" style="--accent:var(--butter)">
+<div class="card" id="gelu" style="--bar:var(--butter)">
   <div class="head"><h3>gelu</h3><span class="chip" style="--chip:var(--butter-bg)">smooth relu</span><span class="chip" style="--chip:var(--butter-bg)">bert · gpt-2/3 · vit</span></div>
   <p class="vibe">"relu, but it makes decisions with probability instead of a hard rule."</p>
   <div class="grid">
@@ -346,7 +299,7 @@ print(F.gelu(x))             #   [-0.159, 0.000, 0.346, 1.955]</code></pre>
 </div>
 
 <!-- ============ SILU ============ -->
-<div class="card" id="silu" style="--accent:var(--mint)">
+<div class="card" id="silu" style="--bar:var(--mint)">
   <div class="head"><h3>silu / swish</h3><span class="chip" style="--chip:var(--mint-bg)">self-gated</span><span class="chip" style="--chip:var(--mint-bg)">efficientnet · inside swiglu</span></div>
   <p class="vibe">"i gate myself, with myself."</p>
   <div class="grid">
@@ -370,7 +323,7 @@ print(x[y.argmin()], y.min())               # ≈ -1.28, -0.278 : the little dip
 </div>
 
 <!-- ============ SWIGLU ============ -->
-<div class="card" id="swiglu" style="--accent:var(--lav)">
+<div class="card" id="swiglu" style="--bar:var(--lav)">
   <div class="head"><h3>swiglu</h3><span class="chip" style="--chip:var(--lav-bg)">a whole block, not a function</span><span class="chip" style="--chip:var(--lav-bg)">llama · mistral · mixtral experts</span></div>
   <p class="vibe">"why have one projection when two can negotiate?"</p>
   <div class="formula">$$\mathrm{FFN}_{\mathrm{SwiGLU}}(x)=W_{\text{down}}\Big(\mathrm{silu}(W_{\text{gate}}\,x)\;\odot\;W_{\text{up}}\,x\Big)$$</div>
@@ -515,8 +468,6 @@ SiLU     loss=0.0000  |grad W1|=1.34e-03</code></pre>
   <tr><td>multiclass head, attention, sampling</td><td>softmax (+ temperature)</td><td>a distribution over options. pair it with ce on logits</td></tr>
   <tr><td>regression output</td><td>nothing (identity)</td><td>don't squash the thing you're predicting</td></tr>
 </table>
-
-<footer><hr>made with plain html. plots are hand-rolled svg, maths by katex. found a mistake? <a href="https://github.com/DoniaGasmii">tell me</a>.</footer>
 </div>
 
 <script>
@@ -589,34 +540,52 @@ document.querySelectorAll("svg.plot[data-act]").forEach(svg=>{
 /* ---------- step vs sigmoid ---------- */
 (function(){
   const Z=document.getElementById("pz"), D=document.getElementById("pdz"), out=document.getElementById("stepout");
-  const step=z=>z>0?1:0, GR="#aaa";
+  const step=z=>z>0?1:0, GR="#6fa8dc";
   const draw=()=>{
     const z=+Z.value, dz=+D.value, z2=z+dz;
     document.getElementById("pzv").textContent=z.toFixed(2); document.getElementById("pdzv").textContent=dz.toFixed(2);
     const sa=step(z), sb=step(z2), ga=sig(z), gb=sig(z2), gp=ga*(1-ga);
     plot(document.getElementById("stepplot"),{x:[-6,6],y:[-0.15,1.15],step:1,ystep:0.5,
-      lines:[{f:step,color:"#ccc",w:2.2},{f:sig,color:PINK,w:2.4}],
+      lines:[{f:step,color:GR,w:2.4},{f:sig,color:PINK,w:2.4}],
       dots:[[z,sa,GR,"#fff",4.5],[z2,sb,GR,GR,4.5],[z,ga,PINK,"#fff",4.5],[z2,gb,PINK,PINK,4.5]],
       hover:[{name:"step",f:step,color:GR},{name:"σ",f:sig,color:PINK}]});
     const verdict=sb-sa===0?"nothing happened 😐":"total flip 😱";
-    out.innerHTML=`<div>step&nbsp;&nbsp;&nbsp;: a = ${sa} → ${sb}, Δa = <b>${sb-sa}</b>, f′(z) = ${z===0?"undefined":"0"} &nbsp;· ${verdict}</div>
-      <div style="margin-top:4px">sigmoid: a = ${ga.toFixed(3)} → ${gb.toFixed(3)}, Δa = <b>${(gb-ga).toFixed(3)}</b>, σ′(z)·Δz = ${(gp*dz).toFixed(3)} &nbsp;· proportional, signed, informative 🙂</div>`;
+    out.innerHTML=`<div><span style="color:#4a8ac4;font-weight:600">step</span>&nbsp;&nbsp;&nbsp;: a = ${sa} → ${sb}, Δa = <b>${sb-sa}</b>, f′(z) = ${z===0?"undefined":"0"} &nbsp;· ${verdict}</div>
+      <div style="margin-top:4px"><span style="color:#d9668f;font-weight:600">sigmoid</span>: a = ${ga.toFixed(3)} → ${gb.toFixed(3)}, Δa = <b>${(gb-ga).toFixed(3)}</b>, σ′(z)·Δz = ${(gp*dz).toFixed(3)} &nbsp;· proportional, signed, informative 🙂</div>`;
   };
   [Z,D].forEach(i=>i.addEventListener("input",draw)); draw();
 })();
 
-/* ---------- relu kinks ---------- */
+/* ---------- one hinge ---------- */
+(function(){
+  const T=document.getElementById("h1t"), A=document.getElementById("h1a");
+  const draw=()=>{const t=+T.value,a=+A.value;
+    document.getElementById("h1tv").textContent=t.toFixed(1); document.getElementById("h1av").textContent=a.toFixed(1);
+    const f=x=>a*Math.max(0,x-t);
+    plot(document.getElementById("hinge1"),{x:[-3,3],y:[-3,3],step:1,ystep:1,lines:[{f,color:PINK,w:2.6}],
+      dots:[[t,0,PINK,PINK,4.5]],hover:[{name:"a·relu(x−t)",f,color:PINK}]});};
+  [T,A].forEach(i=>i.addEventListener("input",draw)); draw();
+})();
+
+/* ---------- sum of relus ---------- */
 (function(){
   const svg=document.getElementById("kinks"), s=document.getElementById("kn");
+  const COLS=["#b9a6ea","#86cdb2","#e3c766","#efab8a"];
   const draw=()=>{
-    const N=+s.value; document.getElementById("knv").textContent=N;
-    const a=-Math.PI,b=Math.PI, t=[...Array(N+1)].map((_,i)=>a+(b-a)*i/N), y=t.map(Math.sin);
+    const K=+s.value, N=K+1; document.getElementById("knv").textContent=K;
+    const g=x=>Math.sin(1.3*x+0.4);
+    const a=-Math.PI,b=Math.PI, t=[...Array(N+1)].map((_,i)=>a+(b-a)*i/N), y=t.map(g);
     const m=t.slice(0,-1).map((_,i)=>(y[i+1]-y[i])/(t[i+1]-t[i]));
-    const f=x=>{let v=y[0]+m[0]*(x-t[0]);for(let i=1;i<N;i++)v+=(m[i]-m[i-1])*Math.max(0,x-t[i]);return v;};
-    let err=0;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400;err=Math.max(err,Math.abs(f(x)-Math.sin(x)));}
+    const base=x=>y[0]+m[0]*(x-t[0]);
+    const terms=[]; for(let i=1;i<N;i++){const c=m[i]-m[i-1],ti=t[i];terms.push(x=>c*Math.max(0,x-ti));}
+    const f=x=>terms.reduce((v,g)=>v+g(x),base(x));
+    let err=0;for(let i=0;i<=400;i++){const x=a+(b-a)*i/400;err=Math.max(err,Math.abs(f(x)-g(x)));}
     document.getElementById("kerr").textContent="· max error "+err.toFixed(3);
-    plot(svg,{x:[a,b],y:[-1.3,1.3],step:1,ystep:0.5,lines:[{f:Math.sin,color:"#bbb",dash:"5 4",w:1.6},{f,color:PINK,w:2.4}],
-      dots:t.slice(1,-1).map((k,i)=>[k,y[i+1]]),hover:[{name:"sin",f:Math.sin,color:"#bbb"},{name:"relu-sum",f,color:PINK}]});
+    const lines=[{f:g,color:"#bbb",dash:"5 4",w:1.6}];
+    if(K<=8) terms.forEach((g,i)=>lines.push({f:g,color:COLS[i%4],w:1.3}));
+    lines.push({f,color:PINK,w:2.6});
+    plot(svg,{x:[a,b],y:[-1.6,1.6],step:1,ystep:0.5,lines,
+      dots:t.slice(1,-1).map(k=>[k,f(k),PINK,PINK,3.5]),hover:[{name:"target",f:g,color:"#bbb"},{name:"sum",f,color:PINK}]});
   };
   s.addEventListener("input",draw); draw();
 })();
@@ -657,10 +626,4 @@ document.querySelectorAll("pre code").forEach(c=>{
   b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(src).then(()=>{b.textContent="copied ♡";setTimeout(()=>b.textContent="copy",1200);});};
   c.parentElement.appendChild(b);
 });
-
-/* ---------- katex ---------- */
-window.addEventListener("load",()=>{ if(window.renderMathInElement) renderMathInElement(document.body,{
-  delimiters:[{left:"$$",right:"$$",display:true},{left:"\\(",right:"\\)",display:false}], ignoredTags:["script","noscript","style","textarea","pre","code"]});});
 </script>
-</body>
-</html>
