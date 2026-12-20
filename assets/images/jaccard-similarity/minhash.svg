@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 345" width="640" height="345" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="640" height="345" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>
+<text x="320" y="26" font-size="13" fill="#222" text-anchor="middle" font-weight="600">shuffle all words into a random order, then look at the first word of A ∪ B</text>
+<rect x="61.0" y="50" width="66" height="44" rx="8" fill="#cdeedf" stroke="#222" stroke-width="2"/>
+<text x="94.0" y="78" font-size="15" fill="#222" text-anchor="middle" font-weight="600">hat</text>
+<rect x="135.0" y="50" width="66" height="44" rx="8" fill="#f6c1d1" stroke="#fff" stroke-width="2"/>
+<text x="168.0" y="78" font-size="15" fill="#222" text-anchor="middle" font-weight="600">cat</text>
+<rect x="209.0" y="50" width="66" height="44" rx="8" fill="#ddd2f7" stroke="#fff" stroke-width="2"/>
+<text x="242.0" y="78" font-size="15" fill="#222" text-anchor="middle" font-weight="600">mat</text>
+<rect x="283.0" y="50" width="66" height="44" rx="8" fill="#f6c1d1" stroke="#fff" stroke-width="2"/>
+<text x="316.0" y="78" font-size="15" fill="#222" text-anchor="middle" font-weight="600">on</text>
+<rect x="357.0" y="50" width="66" height="44" rx="8" fill="#cdeedf" stroke="#fff" stroke-width="2"/>
+<text x="390.0" y="78" font-size="15" fill="#222" text-anchor="middle" font-weight="600">a</text>
+<rect x="431.0" y="50" width="66" height="44" rx="8" fill="#f6c1d1" stroke="#fff" stroke-width="2"/>
+<text x="464.0" y="78" font-size="15" fill="#222" text-anchor="middle" font-weight="600">the</text>
+<rect x="505.0" y="50" width="66" height="44" rx="8" fill="#f6c1d1" stroke="#fff" stroke-width="2"/>
+<text x="538.0" y="78" font-size="15" fill="#222" text-anchor="middle" font-weight="600">sat</text>
+<path d="M94.0,130 L94.0,100" stroke="#999" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="94.0" y="148" font-size="12" fill="#8a8a8a" text-anchor="middle" font-weight="normal">first one</text>
+<text x="320" y="186" font-size="13" fill="#8f7bd1" text-anchor="middle" font-weight="600">min-hash(A) = first word of A in this order = “cat”</text>
+<text x="320" y="210" font-size="13" fill="#3f9d7a" text-anchor="middle" font-weight="600">min-hash(B) = first word of B in this order = “hat”</text>
+<text x="320" y="244" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">they match exactly when the first word of A ∪ B is pink (in both).</text>
+<text x="320" y="268" font-size="14" fill="#d6618a" text-anchor="middle" font-weight="700">P(match) = (# pink) / (# all) = |A ∩ B| / |A ∪ B| = J</text>
+<text x="320" y="300" font-size="12.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">repeat with 128 different shuffles → fraction of matches ≈ J</text>
+<rect x="190" y="320" width="14" height="14" rx="3" fill="#f6c1d1" stroke="#fff" stroke-width="0"/>
+<text x="210" y="332" font-size="12" fill="#8a8a8a" text-anchor="start" font-weight="normal">in both</text>
+<rect x="290" y="320" width="14" height="14" rx="3" fill="#ddd2f7" stroke="#fff" stroke-width="0"/>
+<text x="310" y="332" font-size="12" fill="#8a8a8a" text-anchor="start" font-weight="normal">only A</text>
+<rect x="390" y="320" width="14" height="14" rx="3" fill="#cdeedf" stroke="#fff" stroke-width="0"/>
+<text x="410" y="332" font-size="12" fill="#8a8a8a" text-anchor="start" font-weight="normal">only B</text>
+</svg>

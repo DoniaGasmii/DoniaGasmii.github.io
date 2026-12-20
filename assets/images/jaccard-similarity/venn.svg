@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="640" height="360" fill="#fff"/>
+<circle cx="250" cy="170" r="125" fill="#ddd2f7" fill-opacity=".75"/>
+<circle cx="390" cy="170" r="125" fill="#cdeedf" fill-opacity=".75"/>
+<path d="M320,66 A125,125 0 0 1 320,274 A125,125 0 0 1 320,66z" fill="#f6c1d1"/>
+<text x="190" y="40" font-size="13" fill="#8f7bd1" text-anchor="middle" font-weight="600">A = “the cat sat on the mat”</text>
+<text x="450" y="40" font-size="13" fill="#3f9d7a" text-anchor="middle" font-weight="600">B = “the cat sat on a hat”</text>
+<text x="320" y="125" font-size="15" fill="#222" text-anchor="middle" font-weight="600">the</text>
+<text x="320" y="153" font-size="15" fill="#222" text-anchor="middle" font-weight="600">cat</text>
+<text x="320" y="181" font-size="15" fill="#222" text-anchor="middle" font-weight="600">sat</text>
+<text x="320" y="209" font-size="15" fill="#222" text-anchor="middle" font-weight="600">on</text>
+<text x="200" y="175" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">mat</text>
+<text x="445" y="160" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">a</text>
+<text x="445" y="190" font-size="15" fill="#222" text-anchor="middle" font-weight="normal">hat</text>
+<text x="320" y="318" font-size="15" fill="#d6618a" text-anchor="middle" font-weight="700">J(A, B) = |A ∩ B| / |A ∪ B| = 4 / 7 ≈ 0.57</text>
+<text x="320" y="342" font-size="12" fill="#8a8a8a" text-anchor="middle" font-weight="normal">pink = in both (4 words) · all coloured = in at least one (7 words)</text>
+</svg>
