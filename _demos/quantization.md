@@ -1,34 +1,40 @@
 ---
 title: Quantization
 date: 2026-12-17
-description: Storing an LLM in 8 or 4 bits. Absmax, zero-point, per-channel, groups, the outlier problem, GPTQ/AWQ/QLoRA, with pytorch snippets.
+description: Storing an LLM in 8 or 4 bits. Absmax, zero-point, per-channel, groups, the outlier problem, GPTQ/AWQ/QLoRA, with code and interview questions.
 ---
 
 *Part of [How LLMs work](/demos/how-llms-work/), and the last step of the [post-training map](/demos/post-training/): once the model is trained, make it small.*
 
 ## Why bother
 
-A 7B model in 16-bit floats is 7B × 2 bytes = **14 GB** just for the weights. Too big for most laptops, and expensive to serve. Store each weight in 8 bits and it's 7 GB; in 4 bits, 3.5 GB. And because generating text is mostly limited by **how fast you can read weights from memory**, smaller weights also mean faster tokens.
+A 7B model in 16-bit floats is **14 GB** of weights (7B × 2 bytes): too big for most laptops. In 8 bits it's 7 GB, in 4 bits 3.5 GB. Smaller weights mean **less storage and faster generation**, because generating text is mostly limited by how fast the weights can be read from memory.
 
-**Post-training quantization (PTQ)** does this after training, without retraining the model (or with a little calibration data). The question is always: how many bits can we remove before the model gets dumb?
+**Post-training quantization (PTQ)** compresses a model that's already trained, with no retraining. The goal: use as few bits as possible while keeping the model's accuracy. It's one of the most effective ways to shrink a model: you trade a little precision in each weight (think 3.19 stored as 3) for a model several times smaller that answers almost the same. That's why it's everywhere in production AI, from models running on your phone to large inference clusters.
 
 ## The core idea: a ruler with 256 marks
 
-An int8 number can take 256 values. Quantizing = pick a **scale** so the range of your weights maps onto those 256 marks, round each weight to the nearest mark, and remember the scale to map back.
+An int8 number can only take 256 values. Quantizing maps each float weight onto one of them, in three steps:
 
-### Absmax (symmetric)
+1. pick a **scale** $$s$$: how much real value one integer step is worth;
+2. **quantize**: divide by $$s$$ and round, $$q = \mathrm{round}(w / s)$$, and store $$q$$ in 8 bits;
+3. **dequantize** when you need the weight: $$\hat{w} = q \cdot s$$. It's close to $$w$$ but not equal: that's the rounding error.
 
-Map $$[-\max\lvert w \rvert, +\max\lvert w \rvert]$$ onto $$[-127, 127]$$:
+The two classic ways differ in how they lay the ruler over the weights:
+
+![Absmax vs zero-point quantization on the same weights](/assets/images/quantization/absmax-vs-zeropoint.svg)
+
+**Absmax (symmetric).** Keep 0 at 0 and stretch the ruler so the biggest weight (in absolute value) lands on 127:
 
 $$s = \frac{\max\lvert w \rvert}{127}, \qquad q = \mathrm{round}(w / s), \qquad \hat{w} = q \cdot s$$
 
-### Zero-point (asymmetric)
+Simple, but if the weights aren't centred around 0, part of the ruler covers values that never occur (the grey zone above).
 
-If the values aren't centred around 0 (activations after a ReLU, say), symmetric wastes half the marks. Map $$[\min w, \max w]$$ onto $$[0, 255]$$ instead:
+**Zero-point (asymmetric).** Shift and stretch the ruler so the smallest weight lands on 0 and the largest on 255. The **zero-point** $$z$$ is the integer where the real 0 ends up:
 
 $$s = \frac{\max w - \min w}{255}, \qquad z = \mathrm{round}(-\min w / s), \qquad q = \mathrm{round}(w / s) + z, \qquad \hat{w} = (q - z)\, s$$
 
-$$z$$ (the **zero-point**) is the integer that represents the real 0.
+No marks wasted, so finer steps. Weights are usually centred around 0, so they use absmax; activations (often mostly positive, e.g. after a ReLU) use zero-point.
 
 <h3 class="pink">A tiny worked example</h3>
 
