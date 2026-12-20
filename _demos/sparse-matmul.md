@@ -8,7 +8,12 @@ description: Multiplying matrices that are mostly zeros. Store only the nonzeros
 
 When most entries are 0, most of the work in $$C = AB$$ is multiplying zeros. So: **store only the nonzeros, and only multiply pairs that can produce something.**
 
-This shows up all over ML: bag-of-words and TF-IDF features, one-hot categorical features, a graph's adjacency matrix (a GNN layer is basically $$\hat{A}X$$), user × item rating matrices, pruned weights.
+## Why it matters
+
+Lots of data in ML is naturally a huge, almost empty matrix. A social graph with 1M users is a 1M × 1M matrix: $$10^{12}$$ cells, about 4 TB as dense floats. With ~100 friends each, only $$10^8$$ cells are nonzero, about 1 GB stored sparsely. Dense isn't slow there, it's impossible.
+
+![Four sparse matrices in ML: documents × words, a graph, ratings, one-hot categories](/assets/images/sparse-matmul/why-sparse.svg)
+<p class="caption">Coloured = nonzero. In each case, multiplying by the matrix does something meaningful, and almost all of the dense work would be multiplying zeros.</p>
 
 ## Storing it: CSR
 
@@ -71,8 +76,30 @@ C = torch.sparse.mm(torch.tensor(A, dtype=torch.float).to_sparse(),
 ## When it's not worth it
 
 - **Overhead per nonzero.** Every value drags an index along, and memory access jumps around. Dense matmul on a GPU is so optimised that sparse only wins when the matrix is *very* sparse (often a few % or less). Measure.
-- **The output can be much denser than the inputs** (fill-in): two sparse matrices can multiply into a nearly dense one.
-- **Structured sparsity** is the GPU-friendly compromise: with 2:4 sparsity (2 zeros in every block of 4 weights), NVIDIA's Ampere tensor cores skip the zeros in hardware, up to 2× faster matmul.
+- **The output can be much denser than the inputs** (fill-in). $$C_{ij} \neq 0$$ as soon as *one* $$k$$ links row $$i$$ of $$A$$ to column $$j$$ of $$B$$. Extreme case: one full column times one full row,
+
+  $$\begin{bmatrix}1&0&0&0\\1&0&0&0\\1&0&0&0\\1&0&0&0\end{bmatrix}\begin{bmatrix}1&1&1&1\\0&0&0&0\\0&0&0&0\\0&0&0&0\end{bmatrix} = \begin{bmatrix}1&1&1&1\\1&1&1&1\\1&1&1&1\\1&1&1&1\end{bmatrix}$$
+
+  4 + 4 nonzeros in, 16 out. A realistic case: squaring a graph's adjacency matrix gives friends of friends, so ~100 nonzeros per row become up to ~10,000.
+
+### Structured sparsity: the GPU-friendly middle ground
+
+GPUs are fast when thousands of threads do exactly the same work in lockstep. Zeros in random places break that: each row has a different amount of work, and the lookups jump around memory. So a matrix that's 50% zeros *at random* usually runs no faster on a GPU than the dense one.
+
+**2:4 sparsity** makes the zeros predictable: in every group of 4 consecutive weights, at most 2 are nonzero.
+
+![2:4 sparsity: keep 2 of every 4 weights, store them with small indices](/assets/images/sparse-matmul/two-four.svg)
+
+To get there: train the model dense, zero the 2 smallest weights in each group, then fine-tune a little to recover accuracy.
+
+```python
+w = W.view(-1, 4)                               # groups of 4 along each row
+idx = w.abs().topk(2, dim=1).indices            # the 2 biggest in each group
+mask = torch.zeros_like(w).scatter_(1, idx, 1.0)
+W_24 = (w * mask).view_as(W)                    # exactly 2 nonzeros per group
+```
+
+The catch: it's exactly 50% sparsity, no more. Up to 2× faster applies to the matmul itself, on NVIDIA Ampere GPUs (A100) and newer. The whole model speeds up less, because not everything is a matmul.
 
 ## In one sentence
 
