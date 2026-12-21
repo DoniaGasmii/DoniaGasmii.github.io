@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 298" width="640" height="298" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#777"/></marker></defs>
+<rect width="640" height="298" fill="#fff"/>
+<text x="160.0" y="26.0" font-size="14.5" fill="#222" text-anchor="middle" font-weight="700">3 servers</text>
+<path d="M72.0 150.0A88 88 0 0 1 204.0 73.8" fill="none" stroke="#ddd2f7" stroke-width="12"/>
+<path d="M204.0 73.8A88 88 0 0 1 204.0 226.2" fill="none" stroke="#cfe8d5" stroke-width="12"/>
+<path d="M204.0 226.2A88 88 0 0 1 72.0 150.0" fill="none" stroke="#d9d9d9" stroke-width="12"/>
+<circle cx="175.3" cy="63.3" r="4.5" fill="#222"/>
+<circle cx="242.7" cy="119.9" r="4.5" fill="#222"/>
+<circle cx="242.7" cy="180.1" r="4.5" fill="#222"/>
+<circle cx="163.1" cy="237.9" r="4.5" fill="#222"/>
+<circle cx="129.9" cy="232.7" r="4.5" fill="#222"/>
+<circle cx="77.3" cy="180.1" r="4.5" fill="#222"/>
+<circle cx="83.8" cy="106.0" r="4.5" fill="#222"/>
+<circle cx="129.9" cy="67.3" r="4.5" fill="#222"/>
+<circle cx="204.0" cy="73.8" r="16" fill="#ddd2f7" stroke="#fff" stroke-width="2"/>
+<text x="204.0" y="78.1" font-size="12" fill="#222" text-anchor="middle" font-weight="700">S1</text>
+<circle cx="204.0" cy="226.2" r="16" fill="#cfe8d5" stroke="#fff" stroke-width="2"/>
+<text x="204.0" y="230.5" font-size="12" fill="#222" text-anchor="middle" font-weight="700">S2</text>
+<circle cx="72.0" cy="150.0" r="16" fill="#d9d9d9" stroke="#fff" stroke-width="2"/>
+<text x="72.0" y="154.3" font-size="12" fill="#222" text-anchor="middle" font-weight="700">S3</text>
+<text x="160.0" y="146.0" font-size="12" fill="#777" text-anchor="middle" font-weight="normal">walk clockwise</text>
+<text x="160.0" y="162.0" font-size="12" fill="#777" text-anchor="middle" font-weight="normal">to the next server</text>
+<text x="480.0" y="26.0" font-size="14.5" fill="#222" text-anchor="middle" font-weight="700">add S4</text>
+<path d="M392.0 150.0A88 88 0 0 1 524.0 73.8" fill="none" stroke="#ddd2f7" stroke-width="12"/>
+<path d="M524.0 73.8A88 88 0 0 1 524.0 226.2" fill="none" stroke="#cfe8d5" stroke-width="12"/>
+<path d="M524.0 226.2A88 88 0 0 1 417.8 212.2" fill="none" stroke="#f6c1d1" stroke-width="12"/>
+<path d="M417.8 212.2A88 88 0 0 1 392.0 150.0" fill="none" stroke="#d9d9d9" stroke-width="12"/>
+<circle cx="495.3" cy="63.3" r="4.5" fill="#222"/>
+<circle cx="562.7" cy="119.9" r="4.5" fill="#222"/>
+<circle cx="562.7" cy="180.1" r="4.5" fill="#222"/>
+<circle cx="483.1" cy="237.9" r="4.5" fill="#d6618a"/>
+<circle cx="449.9" cy="232.7" r="4.5" fill="#d6618a"/>
+<circle cx="397.3" cy="180.1" r="4.5" fill="#222"/>
+<circle cx="403.8" cy="106.0" r="4.5" fill="#222"/>
+<circle cx="449.9" cy="67.3" r="4.5" fill="#222"/>
+<circle cx="524.0" cy="73.8" r="16" fill="#ddd2f7" stroke="#fff" stroke-width="2"/>
+<text x="524.0" y="78.1" font-size="12" fill="#222" text-anchor="middle" font-weight="700">S1</text>
+<circle cx="524.0" cy="226.2" r="16" fill="#cfe8d5" stroke="#fff" stroke-width="2"/>
+<text x="524.0" y="230.5" font-size="12" fill="#222" text-anchor="middle" font-weight="700">S2</text>
+<circle cx="417.8" cy="212.2" r="16" fill="#f6c1d1" stroke="#fff" stroke-width="2"/>
+<text x="417.8" y="216.5" font-size="12" fill="#222" text-anchor="middle" font-weight="700">S4</text>
+<circle cx="392.0" cy="150.0" r="16" fill="#d9d9d9" stroke="#fff" stroke-width="2"/>
+<text x="392.0" y="154.3" font-size="12" fill="#222" text-anchor="middle" font-weight="700">S3</text>
+<text x="480.0" y="146.0" font-size="12" fill="#222" text-anchor="middle" font-weight="normal">2 of 8 keys move,</text>
+<text x="480.0" y="162.0" font-size="12" fill="#777" text-anchor="middle" font-weight="normal">all to S4</text>
+<text x="320.0" y="284.0" font-size="12" fill="#777" text-anchor="middle" font-weight="normal">dot = a key (pink dot = moved) · arc colour = the server that owns it</text>
+</svg>
