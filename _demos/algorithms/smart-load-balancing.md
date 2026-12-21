@@ -63,7 +63,7 @@ def two_choices(loads):
 ## Where it shows up in ML
 
 - **Data-parallel training**: each step waits for the slowest GPU. Batches with very different sequence lengths give very different amounts of work, so people bucket or pack sequences by length.
-- **Mixture of Experts**: the router has to spread tokens evenly over experts. See [load balancing in MoEs](/demos/load_balancing/).
+- **Mixture of Experts**: the router has to spread tokens evenly over experts. See [load balancing in MoEs](/demos/load-balancing/).
 - **Serving**: routing requests to model replicas, where each request's length (and cost) isn't known in advance.
 
 ## In one sentence
