@@ -23,7 +23,13 @@ In ML it is used all the time:
 
 ## Naive: draw and reject duplicates
 
-Fine when $$k \ll n$$. Bad when $$k$$ is close to $$n$$: the last few picks keep hitting items you already have (picking all $$n$$ this way takes about $$n \ln n$$ draws).
+Draw a random item; if you already have it, draw again. Fine when $$k \ll n$$, because repeats are rare. Bad when $$k$$ is close to $$n$$, because the last few picks keep hitting items you already have.
+
+**How bad?** Say we want all $$n$$ items. When $$m$$ are still missing, a draw finds a new one with probability $$m/n$$, so it takes $$n/m$$ draws on average. The first item takes 1 draw, the last one takes $$n$$. Add them all up:
+
+$$\frac{n}{n} + \frac{n}{n-1} + \cdots + \frac{n}{1} = n\left(1 + \frac12 + \cdots + \frac1n\right) \approx n \ln n$$
+
+For $$n = 100$$, the exact sum is about 519 draws, to get just 100 items.
 
 ## Partial Fisher–Yates: exactly k steps
 
