@@ -1,7 +1,7 @@
 ---
 title: "Llama 2, read like a recipe"
 date: 2026-12-17
-description: The most detailed public RLHF recipe from a big lab: two reward models, five rounds, Ghost Attention, and what they'd rather you didn't ask.
+description: "The most detailed public RLHF recipe from a big lab: two reward models, five rounds, Ghost Attention, and what they'd rather you didn't ask."
 hidden: true
 ---
 

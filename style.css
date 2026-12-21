@@ -94,6 +94,14 @@ blockquote .caption { display: block; text-align: left; margin-top: 2px; }
   border: 1px solid var(--line); border-radius: 4px; outline: none; background: #fff; color: var(--text); }
 #search:focus { border-color: var(--pink); box-shadow: 0 0 0 3px var(--pink-soft); }
 
+/* folder tree on the demos page */
+.tree details { margin-bottom: 10px; }
+.tree summary { cursor: pointer; font-weight: 700; }
+.tree summary::marker { color: #d6618a; }
+.tree summary:hover { background: var(--pink-soft); }
+.tree .count { color: var(--muted); font-weight: 400; font-size: 13px; }
+.tree .list { margin: 10px 0 18px 5px; padding-left: 18px; border-left: 2px solid var(--pink); }
+
 /* two images side by side (stacks on phones) */
 .side-by-side { display: flex; gap: 16px; align-items: flex-start; margin: 16px 0; }
 .side-by-side figure { flex: 1; margin: 0; }
