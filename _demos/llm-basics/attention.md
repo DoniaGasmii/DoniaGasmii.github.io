@@ -12,7 +12,7 @@ Each token asks a question (**query**), advertises what it contains (**key**), a
 
 ## The formula, very simple
 
-![Queries, keys and values for one token](/assets/images/attention/qkv.png)
+![Queries, keys and values for one token](/assets/images/llm-basics/attention/qkv.png)
 <p class="caption">The whole thing for one token (token 2): its query is compared with every key, the scores go through a softmax, and the weights average the values. This picture skips the causal mask; with it, token 2 would only see tokens 1 and 2 (also there's a typo: it's a weighted average of the values*, not of the keys, that gives the output embedding of token 2).</p>
 
 $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}} + M\Big)\,V$$
@@ -24,7 +24,7 @@ $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}
 - Softmax is taken **over each row** (over keys), so each token's weights sum to 1.
 - Multiply by $$V$$: each output row is a weighted average of value rows.
 
-![The causal mask on a 6-token sentence](/assets/images/attention/causal-mask.svg)
+![The causal mask on a 6-token sentence](/assets/images/llm-basics/attention/causal-mask.svg)
 <p class="caption">The attention matrix after the causal mask and softmax. Row = the token doing the looking, column = the token being looked at. Everything above the diagonal is the future: its score is set to −∞, so its weight is 0.</p>
 
 <h3 class="pink">A tiny worked example</h3>
@@ -43,7 +43,7 @@ Without the scaling, the softmax of $$[4, 2, 0]$$ would be $$[0.87, 0.12, 0.02]$
  
 **The fix: several smaller attentions in parallel.** Instead of one attention with $$d_k = D$$, we run $$h$$ attentions (**heads**), each with $$d_k = D/h$$. We write this per-head size $$d_\text{head} = D/h$$.
  
-![Multi-head attention: split, attend, concatenate, project](/assets/images/attention/multi-head.svg)
+![Multi-head attention: split, attend, concatenate, project](/assets/images/llm-basics/attention/multi-head.svg)
  
 Step by step, for an input $$X$$ of shape (L, D):
  
@@ -71,7 +71,7 @@ An LLM generates text one token at a time. As before, $$L$$ is the number of tok
 - **Without a cache:** recompute everything for all $$L$$ tokens: $$L$$ queries × $$L$$ keys, so $$O(L^2)$$ work per generated token.
 - **With a cache:** 1 new query × $$L$$ cached keys, so $$O(L)$$ work per generated token.
  
-![KV cache: past keys and values are reused, only the new token is computed](/assets/images/attention/kv-cache.svg)
+![KV cache: past keys and values are reused, only the new token is computed](/assets/images/llm-basics/attention/kv-cache.svg)
  
 The price is memory. Per token, the cache stores $$2 \times n_\text{layers} \times D$$ numbers (a key and a value of size $$D$$ per layer). For Llama 2 7B (32 layers, D = 4096) in fp16: $$2 \times 32 \times 4096 \times 2$$ bytes ≈ **0.5 MB per token**, so a 4096-token chat is 2 GB, for one user. This is why bigger models share keys and values across heads: **multi-query attention** (1 K/V head for all query heads) and **grouped-query attention** (GQA, a few K/V heads; Llama 2 70B uses 8).
  

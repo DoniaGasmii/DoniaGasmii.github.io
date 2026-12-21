@@ -8,7 +8,7 @@ description: Overlap divided by union. For sets, binary vectors and boxes (IoU),
 
 How similar are two sets? Count what they share, divided by everything either of them has.
 
-![Venn diagram of two sentences' words](/assets/images/jaccard-similarity/venn.svg)
+![Venn diagram of two sentences' words](/assets/images/algorithms/jaccard-similarity/venn.svg)
 
 $$J(A, B) = \frac{\lvert A \cap B\rvert }{\lvert A \cup B\rvert }$$
 
@@ -73,7 +73,7 @@ box_iou((0, 0, 2, 2), (1, 1, 3, 3))      # 1/7
 
 With a billion documents you can't compare every pair, or even keep every set around. **MinHash** squeezes each set into a short signature whose matches estimate $$J$$.
 
-![MinHash: the first element of the union decides](/assets/images/jaccard-similarity/minhash.svg)
+![MinHash: the first element of the union decides](/assets/images/algorithms/jaccard-similarity/minhash.svg)
 
 With $$m$$ hash functions (each one acts like a random shuffle), the estimate is the fraction of the $$m$$ minimums that match, with standard error $$\sqrt{J(1-J)/m}$$. For $$m = 128$$ and $$J = 1/3$$ that's about ±0.04, which is what simulation gives.
 

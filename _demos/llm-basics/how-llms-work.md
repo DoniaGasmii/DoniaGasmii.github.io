@@ -16,7 +16,7 @@ It goes fast but doesn't skip steps. The parts that come up in coding interviews
 - Training = make the real next token more likely (**cross-entropy**). That's it, at every position, for trillions of tokens.
 - Generating = pick a token, append it, repeat (**decoding**).
 
-![The forward pass of a decoder-only LLM](/assets/images/llm-basics/forward-pass.svg)
+![The forward pass of a decoder-only LLM](/assets/images/llm-basics/how-llms-work/forward-pass.svg)
 <p class="caption">One forward pass, from text to "what comes next". Shapes on the right.</p>
 
 ## 1. Tokens
@@ -45,7 +45,7 @@ $$\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\!\Big(\frac{QK^\top}{\sqrt{d_k}
 
 In plain words: every token builds its new vector as a mix of the other tokens' values, weighted by how relevant they look. The $$\sqrt{d_k}$$ keeps the scores from getting huge (which would make the softmax spiky and the gradients tiny). $$M$$ is the **causal mask**: $$-\infty$$ for future positions, so a token can't look ahead.
 
-![Causal attention mask](/assets/images/llm-basics/causal-mask.svg)
+![Causal attention mask](/assets/images/llm-basics/how-llms-work/causal-mask.svg)
 
 **Multi-head** attention runs several smaller attentions in parallel (Llama 2 7B: 32 heads of size 128), each free to look for different things: one head tracks the previous word, another the subject of the sentence, and so on. Then it concatenates the results.
 
@@ -62,7 +62,7 @@ Stack N of them (32 for Llama 2 7B, 80 for the 70B). Modern recipes tweak the de
 
 ## 5. Three families of transformers
 
-![Encoder-only, encoder-decoder, decoder-only](/assets/images/llm-basics/architectures.svg)
+![Encoder-only, encoder-decoder, decoder-only](/assets/images/llm-basics/how-llms-work/architectures.svg)
 
 The difference is mostly **which mask the attention uses**:
 

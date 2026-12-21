@@ -10,7 +10,7 @@ description: How byte-pair encoding builds a vocabulary, a worked example, a 40-
 
 A neural network can't read text, only numbers. **Tokenization** is the very first step of an LLM: it cuts the text into pieces called **tokens** and replaces each piece by its id in a fixed vocabulary. It's also the very last step, in reverse: the model predicts token ids, and the tokenizer turns them back into text.
 
-![Where the tokenizer sits: first step and last step](/assets/images/bpe/tokenizer-in-pipeline.svg)
+![Where the tokenizer sits: first step and last step](/assets/images/llm-basics/bpe/tokenizer-in-pipeline.svg)
 
 A few things worth knowing from the start:
 
@@ -25,7 +25,7 @@ A few things worth knowing from the start:
 - **Characters**: tiny vocabulary, but sequences get very long, and attention costs grow with the square of the length (every token is compared with every other token).
 - **Subwords**: the middle ground. Frequent words are one token ("the"), rare words are split into pieces ("tokenization" → "token" + "ization").
 
-![The same text as words, characters and subwords](/assets/images/bpe/words-chars-subwords.svg)
+![The same text as words, characters and subwords](/assets/images/llm-basics/bpe/words-chars-subwords.svg)
 
 **BPE** (byte-pair encoding) is the most common way to pick those subwords. It started as a 1994 compression algorithm and was brought to NLP by [Sennrich et al. (2016)](https://arxiv.org/abs/1508.07909). GPT-2, Llama, Qwen and friends all use a version of it.
 
@@ -107,7 +107,7 @@ The output is an **ordered list of merges**. That list *is* the tokenizer. Why r
 
 ## Using the tokenizer: encoding and decoding
 
-![Encoding replays the merges; decoding is a lookup](/assets/images/bpe/encode-decode.svg)
+![Encoding replays the merges; decoding is a lookup](/assets/images/llm-basics/bpe/encode-decode.svg)
 
 ### Encoding: text → ids
 

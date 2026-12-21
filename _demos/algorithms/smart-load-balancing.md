@@ -10,7 +10,7 @@ You have $$n$$ jobs with known durations and $$k$$ identical workers (GPUs, serv
 
 Two easy lower bounds: no schedule beats the perfect split, total / $$k$$, or the biggest single job. Finding the exact optimum is NP-hard (for $$k = 2$$ it's the partition problem), so we use fast greedy rules that are provably close.
 
-![Round robin vs greedy vs largest-first on the same 8 jobs](/assets/images/smart-load-balancing/strategies.svg)
+![Round robin vs greedy vs largest-first on the same 8 jobs](/assets/images/algorithms/smart-load-balancing/strategies.svg)
 <p class="caption">Same 8 jobs, 3 workers, three rules. Round robin ignores sizes. Greedy is better, but the 5 arrives last, when every worker already has 8–10, so someone ends at 13. Largest-first hits 11, the best possible.</p>
 
 ## Rule 1: give each job to the least-loaded worker

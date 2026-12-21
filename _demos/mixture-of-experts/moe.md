@@ -15,7 +15,7 @@ By the end you'll know what a router is, why the "experts" aren't really experts
 - You get the knowledge of a big model with the per-token compute of a small one. The catch: every expert still has to sit in memory.
 - Plot twist: the experts don't specialise by topic. They specialise by things like syntax and token type.
 
-![Dense model vs sparse MoE model](/assets/images/moe/moe-diagram.svg)
+![Dense model vs sparse MoE model](/assets/images/mixture-of-experts/moe/moe-diagram.svg)
 
 ## The problem (big models are expensive to run)
 
@@ -29,10 +29,10 @@ This is where MoE becomes a sophisticated piece of engineering by separating the
 
 <div class="side-by-side">
   <figure>
-    <img src="/assets/images/moe/switch-scaling.png" alt="Same compute per token, more experts, lower loss">
+    <img src="/assets/images/mixture-of-experts/moe/switch-scaling.png" alt="Same compute per token, more experts, lower loss">
   </figure>
   <figure>
-    <img src="/assets/images/moe/switch-speed.png" alt="Same compute per token, MoE learns faster">
+    <img src="/assets/images/mixture-of-experts/moe/switch-speed.png" alt="Same compute per token, MoE learns faster">
   </figure>
 </div>
 <p class="caption">Figure 1 from Fedus, Zoph &amp; Shazeer, <a href="https://jmlr.org/papers/v23/21-0998.html">Switch Transformers</a>, JMLR 2022, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Left: more experts, lower loss. Right: MoE reaches the dense model's quality ~7× faster.</p>

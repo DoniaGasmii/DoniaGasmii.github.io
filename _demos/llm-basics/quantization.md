@@ -22,7 +22,7 @@ An int8 number can only take 256 values. Quantizing maps each float weight onto 
 
 The two classic ways differ in how they lay the ruler over the weights:
 
-![Absmax vs zero-point quantization on the same weights](/assets/images/quantization/absmax-vs-zeropoint.svg)
+![Absmax vs zero-point quantization on the same weights](/assets/images/llm-basics/quantization/absmax-vs-zeropoint.svg)
 
 **Absmax (symmetric).** Keep 0 at 0 and stretch the ruler so the biggest weight (in absolute value) lands on 127:
 
@@ -72,7 +72,7 @@ def dequantize_zeropoint(q, scale, zero_point):
 
 One scale for a whole matrix (**per-tensor**) works if all weights are similar in size. But LLMs have **outliers**: a few values much bigger than the rest. Since the scale is set by the max, one outlier stretches the ruler, and all the normal weights get squeezed onto a handful of marks.
 
-![One outlier ruins per-tensor quantization; per-channel and group-wise fix it](/assets/images/quantization/outlier.png)
+![One outlier ruins per-tensor quantization; per-channel and group-wise fix it](/assets/images/llm-basics/quantization/outlier.png)
 <p class="caption">A 256×512 matrix of small weights (std 0.02) plus <b>one</b> weight at 1.0. Left: with per-tensor int8, only about 25 of the 255 levels are used. Right: error vs bits. At 4 bits and below, per-tensor rounds almost every weight to 0 (the flat part).</p>
 
 The fix: **use more scales**.

@@ -8,7 +8,7 @@ description: Greedy, temperature, top-k, top-p and beam search. Same model, very
 
 The model gives you a probability distribution over the next token. **Decoding** is how you pick from it. Same weights, very different text: **greedy** (always take the most likely token) is predictable but tends to repeat itself, **pure sampling** (draw the next token at random from the full distribution, rare tokens included) is diverse but can drift into nonsense, and everything else is a compromise between the two. Keep this split in mind: **the distribution $$\pi_\theta$$** is the model, **the procedure** that picks from it is a choice you make at inference time.
 
-![The model gives a distribution; decoding picks from it](/assets/images/decoding/model-vs-decoding.svg)
+![The model gives a distribution; decoding picks from it](/assets/images/llm-basics/decoding/model-vs-decoding.svg)
 
 ## Greedy: always take the top token
 
@@ -41,7 +41,7 @@ $$P_T(v) = \mathrm{softmax}(z / T)_v$$
 
 <h3 class="pink">A tiny worked example</h3>
 
-![The same logits at four temperatures](/assets/images/decoding/temperature.svg)
+![The same logits at four temperatures](/assets/images/llm-basics/decoding/temperature.svg)
 
 ## Top-k and top-p: cut the tail
 
@@ -82,7 +82,7 @@ print('top_p=0.5:', sample_top_k_top_p(logits.clone(), top_p=0.5))
 
 Instead of committing to one token at a time, keep the **$$b$$ best partial sequences** (the beam). At each step, extend every beam with every possible next token, score each candidate by its total log-probability, and keep the top $$b$$. Finished sequences (that produced the end token) are set aside.
 
-![Beam search finds a better sequence than greedy](/assets/images/decoding/beam-search.svg)
+![Beam search finds a better sequence than greedy](/assets/images/llm-basics/decoding/beam-search.svg)
 
 ```python
 import torch

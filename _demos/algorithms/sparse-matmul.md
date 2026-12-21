@@ -12,12 +12,12 @@ When most entries are 0, most of the work in $$C = AB$$ is multiplying zeros. So
 
 Lots of data in ML is naturally a huge, almost empty matrix. A social graph with 1M users is a 1M × 1M matrix: $$10^{12}$$ cells, about 4 TB as dense floats. With ~100 friends each, only $$10^8$$ cells are nonzero, about 1 GB stored sparsely. Dense isn't slow there, it's impossible.
 
-![Four sparse matrices in ML: documents × words, a graph, ratings, one-hot categories](/assets/images/sparse-matmul/why-sparse.svg)
+![Four sparse matrices in ML: documents × words, a graph, ratings, one-hot categories](/assets/images/algorithms/sparse-matmul/why-sparse.svg)
 <p class="caption">Coloured = nonzero. In each case, multiplying by the matrix does something meaningful, and almost all of the dense work would be multiplying zeros.</p>
 
 ## Storing it: CSR
 
-![A 4×4 matrix and its CSR arrays](/assets/images/sparse-matmul/csr.svg)
+![A 4×4 matrix and its CSR arrays](/assets/images/algorithms/sparse-matmul/csr.svg)
 <p class="caption">CSR (compressed sparse row): memory goes from n·m numbers to about 2·nnz + n, where nnz = number of nonzeros.</p>
 
 Other formats, one line each:
@@ -32,7 +32,7 @@ $$C_{ij} = \sum_k A_{ik} B_{kj}$$
 
 A term is nonzero only if **both** $$A_{ik} \neq 0$$ and $$B_{kj} \neq 0$$. Reorder the loops and you get a nicer picture: **row $$i$$ of $$C$$ is a weighted sum of rows of $$B$$**, with the weights taken from row $$i$$ of $$A$$. Zeros in $$A$$ mean "skip that row of $$B$$".
 
-![Row i of C as a weighted sum of rows of B](/assets/images/sparse-matmul/row-combination.svg)
+![Row i of C as a weighted sum of rows of B](/assets/images/algorithms/sparse-matmul/row-combination.svg)
 
 ```python
 def to_sparse(M):
@@ -88,7 +88,7 @@ GPUs are fast when thousands of threads do exactly the same work in lockstep. Ze
 
 **2:4 sparsity** makes the zeros predictable: in every group of 4 consecutive weights, at most 2 are nonzero.
 
-![2:4 sparsity: keep 2 of every 4 weights, store them with small indices](/assets/images/sparse-matmul/two-four.svg)
+![2:4 sparsity: keep 2 of every 4 weights, store them with small indices](/assets/images/algorithms/sparse-matmul/two-four.svg)
 
 To get there: train the model dense, zero the 2 smallest weights in each group, then fine-tune a little to recover accuracy.
 

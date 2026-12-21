@@ -18,7 +18,7 @@ Fine when $$k \ll n$$. Bad when $$k$$ is close to $$n$$: the last few picks keep
 
 Walk through the first $$k$$ positions. At position $$i$$, pick a random position $$j$$ from $$i$$ to the end and swap. The front of the array is "chosen", the rest is "still available".
 
-![Partial Fisher–Yates picking 3 of 6](/assets/images/sampling-without-replacement/fisher-yates.svg)
+![Partial Fisher–Yates picking 3 of 6](/assets/images/algorithms/sampling-without-replacement/fisher-yates.svg)
 
 ```python
 import random
@@ -39,7 +39,7 @@ Built in: `random.sample(items, k)`, `np.random.default_rng().choice(n, k, repla
 
 For a stream or a file too big to load: keep $$k$$ items. The $$i$$-th item (counting from 1) gets in with probability $$k/i$$, replacing a random slot.
 
-![Reservoir sampling with k = 2](/assets/images/sampling-without-replacement/reservoir.svg)
+![Reservoir sampling with k = 2](/assets/images/algorithms/sampling-without-replacement/reservoir.svg)
 
 ```python
 def reservoir_sample(stream, k):
