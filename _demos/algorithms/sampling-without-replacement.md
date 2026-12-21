@@ -6,18 +6,14 @@ description: Picking k distinct items fairly. Partial Fisher–Yates, reservoir 
 
 ## The idea
 
-Working with a whole population is often slow and costly, and sometimes we can't even access all of it. So we use **sampling**: select a subset of units, and use it to estimate the characteristics of the whole population. For that to work, the sample should be representative, meaning it keeps roughly the same proportions as the population.
+Working with a whole population is often slow, costly or impossible. **Sampling** means selecting a subset of it, with roughly the same proportions, to estimate the characteristics of the whole.
 
-There are two ways to draw it:
+- **With replacement**: a drawn unit goes back, so it can be selected again. Draws are **independent**: one doesn't affect the next.
+- **Without replacement**: a drawn unit stays out, so it's selected at most once. Draws are **dependent**: each one changes what's left.
 
-- **With replacement**: each unit goes back after being drawn, so we might select the same one more than once. The draws are **independent**: one draw doesn't affect the next.
-- **Without replacement**: a drawn unit stays out, so each one is selected at most once. The draws are **dependent**: each one changes what's left for the next.
+Here we pick $$k$$ units out of $$n$$ **without** replacement, and we want it **fair**: every possible sample is equally likely. For example, picking 2 of A, B, C, D gives 6 possible samples: AB, AC, AD, BC, BD, CD. A is in 3 of them, so it's picked with probability 3/6 = 2/4. In general, that's $$k/n$$ for each unit.
 
-This page is about sampling **without** replacement: picking $$k$$ different units out of $$n$$. We want the pick to be **fair**, meaning every possible sample has the same chance of being chosen.
-
-For example, picking 2 units out of A, B, C, D gives 6 possible samples: AB, AC, AD, BC, BD, CD. Fair means each has probability 1/6. A is in 3 of them, so it gets picked with probability 3/6 = 1/2. In general, each unit is picked with probability $$k/n$$ (here 2/4).
-
-In ML it is used all the time: 
+In ML, it's used for:
 
 ![Four uses in ML: minibatches, train/validation split, subsampling a huge file, picking distinct candidates](/assets/images/algorithms/sampling-without-replacement/why-it-matters.svg)
 
@@ -61,6 +57,8 @@ def sample(items, k):
     return a[:k]
 ```
 
+**Why the copy?** The swaps change the list in place, so without it we would scramble the caller's list.
+
 **Time:** the copy takes $$n$$ steps and the loop takes $$k$$, so $$O(n + k)$$, which is just $$O(n)$$ since $$k \le n$$. **Space:** $$O(n)$$, because of the copy.
 
 With $$k = n$$, you get a full, uniform shuffle.
@@ -79,9 +77,9 @@ def sample_no_copy(items, k):
     return out
 ```
 
-Now both time and space are $$O(k)$$.
+Now both time and space are $$O(k)$$, which is why I prefer this one 🙂
 
-**In practice**, use a library. They don't all do the same thing inside:
+I wrote these snippets to show how the algorithm works. **In practice**, use a library. They don't all do the same thing inside:
 
 - `random.sample(items, k)` (Python's standard library): partial Fisher–Yates on a copy when $$n$$ is small or $$k$$ is a large share of it. Otherwise the naive way, which needs no copy and rarely hits a duplicate.
 - `np.random.default_rng().choice(n, k, replace=False)` (NumPy): also picks its method based on $$n$$ and $$k$$.
