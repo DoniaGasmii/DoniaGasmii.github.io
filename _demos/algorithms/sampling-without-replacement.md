@@ -25,6 +25,17 @@ In ML it is used all the time:
 
 Draw a random item; if you already have it, draw again. Fine when $$k \ll n$$, because repeats are rare. Bad when $$k$$ is close to $$n$$, because the last few picks keep hitting items you already have.
 
+```python
+import random
+
+def naive_sample(items, k):
+    chosen = set()                         # positions already picked
+    while len(chosen) < k:
+        j = random.randrange(len(items))   # may be a duplicate
+        chosen.add(j)                      # a set ignores duplicates
+    return [items[j] for j in chosen]
+```
+
 **How bad?** Say we want all $$n$$ items. When $$m$$ are still missing, a draw finds a new one with probability $$m/n$$, so it takes $$n/m$$ draws on average (like a die: a 6 has probability 1/6, so it takes 6 rolls on average). The first item takes $$n/n = 1$$ draw, the second $$n/(n-1)$$, and the last one $$n/1 = n$$. Add them all up:
 
 $$\frac{n}{n} + \frac{n}{n-1} + \cdots + \frac{n}{1} = n\left(1 + \frac12 + \cdots + \frac1n\right) \approx n \ln n$$
@@ -33,7 +44,9 @@ For $$n = 100$$, the exact sum is about 519 draws, to get just 100 items.
 
 ## Partial Fisher–Yates: exactly k steps
 
-Walk through the first $$k$$ positions. At position $$i$$, pick a random position $$j$$ from $$i$$ to the end and swap. The front of the array is "chosen", the rest is "still available".
+The naive way wastes draws on duplicates. Can we skip the duplicate check altogether? Yes: only draw from the items we haven't chosen yet. Then every draw is new, and $$k$$ items take exactly $$k$$ draws.
+
+To do that, keep the chosen items at the front of the array. Walk through the first $$k$$ positions. At position $$i$$, pick a random position $$j$$ from $$i$$ to the end and swap. The front of the array is "chosen", the rest is "still available".
 
 ![Partial Fisher–Yates picking 3 of 6](/assets/images/algorithms/sampling-without-replacement/fisher-yates.svg)
 
@@ -48,9 +61,31 @@ def sample(items, k):
     return a[:k]
 ```
 
-$$O(k)$$ time after the copy. With $$k = n$$ it's a full, uniform shuffle. If $$n$$ is huge and $$k$$ small, store only the swapped positions in a dict to use $$O(k)$$ memory.
+**Time:** the copy takes $$n$$ steps and the loop takes $$k$$, so $$O(n + k)$$, which is just $$O(n)$$ since $$k \le n$$. **Space:** $$O(n)$$, because of the copy.
 
-Built in: `random.sample(items, k)`, `np.random.default_rng().choice(n, k, replace=False)`, `torch.randperm(n)[:k]`.
+With $$k = n$$, you get a full, uniform shuffle.
+
+**When $$k$$ is much smaller than $$n$$**, copying everything to pick a few items is wasteful. Do the same swaps, but store only the positions that changed, in a dict:
+
+```python
+def sample_no_copy(items, k):
+    n = len(items)
+    moved = {}                           # position -> index of the item now there
+    out = []
+    for i in range(k):
+        j = random.randrange(i, n)
+        out.append(items[moved.get(j, j)])   # not in the dict = never moved
+        moved[j] = moved.get(i, i)           # item at i takes the freed place
+    return out
+```
+
+Now both time and space are $$O(k)$$.
+
+**In practice**, use a library. They don't all do the same thing inside:
+
+- `random.sample(items, k)` (Python's standard library): partial Fisher–Yates on a copy when $$n$$ is small or $$k$$ is a large share of it. Otherwise the naive way, which needs no copy and rarely hits a duplicate.
+- `np.random.default_rng().choice(n, k, replace=False)` (NumPy): also picks its method based on $$n$$ and $$k$$.
+- `torch.randperm(n)[:k]` (PyTorch): shuffles all $$n$$ positions, then keeps the first $$k$$.
 
 ## Reservoir sampling: one pass, n unknown
 
