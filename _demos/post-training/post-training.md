@@ -23,7 +23,7 @@ This page is the map. Each big idea gets its own deeper page, linked below.
 - **RLVR + GRPO**: for problems with a checkable answer (maths, code), the reward comes from a program instead of humans: 1 if the answer is right, 0 if not. GRPO samples several answers to the same question and pushes up those that beat the group's average. This is how [DeepSeek-R1](/demos/deepseek-r1/) learned to reason.
 - **Distillation**: once a big model reasons well, let a small model copy its outputs. Cheap, effective and cool.
 
-![The post-training pipeline](/assets/images/post-training/post-training/pipeline.svg)
+![The post-training pipeline](/assets/images/post-training/pipeline.svg)
 <p class="caption">The modern recipe, roughly. Every lab shuffles the boxes around.</p>
 
 ## The one equation behind (almost) all of it
@@ -54,7 +54,7 @@ Then each method is a different answer to *"how do we actually optimise this?"*:
 
 This sounds like an engineering detail. It's actually why the field moved from PPO to DPO and GRPO.
 
-![PPO needs 4 networks, GRPO 2 plus a checker, DPO 2](/assets/images/post-training/post-training/models-in-memory.svg)
+![PPO needs 4 networks, GRPO 2 plus a checker, DPO 2](/assets/images/post-training/models-in-memory.svg)
 
 PPO needs four LLM-sized networks at once, and two of them are being trained. If your policy is 70B, that's a lot of GPUs, and a lot of hyperparameters that can go wrong. DPO and GRPO each delete a network (or two), which is most of their appeal.
 

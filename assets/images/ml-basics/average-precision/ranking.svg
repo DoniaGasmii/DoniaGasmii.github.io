@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" width="720" height="320" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="720" height="320" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>
+<text x="165" y="24" font-size="14" fill="#222" text-anchor="middle" font-weight="600">ranked by score</text>
+<text x="60" y="50" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">rank</text>
+<text x="122" y="50" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">score</text>
+<text x="190" y="50" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">label</text>
+<text x="272" y="50" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">precision</text>
+<rect x="30" y="62" width="290" height="34" rx="6" fill="#f6c1d1" stroke="#fff" stroke-width="2" />
+<text x="60" y="84" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">1</text>
+<text x="122" y="84" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">0.9</text>
+<text x="190" y="84" font-size="16" fill="#222" text-anchor="middle" font-weight="700">+</text>
+<text x="272" y="84" font-size="13" fill="#222" text-anchor="middle" font-weight="600">1/1 = 1.00</text>
+<rect x="30" y="100" width="290" height="34" rx="6" fill="#f5f5f5" stroke="#fff" stroke-width="2" />
+<text x="60" y="122" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">2</text>
+<text x="122" y="122" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">0.8</text>
+<text x="190" y="122" font-size="16" fill="#aaa" text-anchor="middle" font-weight="700">−</text>
+<text x="272" y="122" font-size="13" fill="#bbb" text-anchor="middle" font-weight="normal">1/2 = 0.50</text>
+<rect x="30" y="138" width="290" height="34" rx="6" fill="#ddd2f7" stroke="#fff" stroke-width="2" />
+<text x="60" y="160" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">3</text>
+<text x="122" y="160" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">0.7</text>
+<text x="190" y="160" font-size="16" fill="#222" text-anchor="middle" font-weight="700">+</text>
+<text x="272" y="160" font-size="13" fill="#222" text-anchor="middle" font-weight="600">2/3 = 0.67</text>
+<rect x="30" y="176" width="290" height="34" rx="6" fill="#cdeedf" stroke="#fff" stroke-width="2" />
+<text x="60" y="198" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">4</text>
+<text x="122" y="198" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">0.6</text>
+<text x="190" y="198" font-size="16" fill="#222" text-anchor="middle" font-weight="700">+</text>
+<text x="272" y="198" font-size="13" fill="#222" text-anchor="middle" font-weight="600">3/4 = 0.75</text>
+<rect x="30" y="214" width="290" height="34" rx="6" fill="#f5f5f5" stroke="#fff" stroke-width="2" />
+<text x="60" y="236" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">5</text>
+<text x="122" y="236" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">0.4</text>
+<text x="190" y="236" font-size="16" fill="#aaa" text-anchor="middle" font-weight="700">−</text>
+<text x="272" y="236" font-size="13" fill="#bbb" text-anchor="middle" font-weight="normal">3/5 = 0.60</text>
+<rect x="30" y="252" width="290" height="34" rx="6" fill="#f5f5f5" stroke="#fff" stroke-width="2" />
+<text x="60" y="274" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">6</text>
+<text x="122" y="274" font-size="13" fill="#222" text-anchor="middle" font-weight="normal">0.2</text>
+<text x="190" y="274" font-size="16" fill="#aaa" text-anchor="middle" font-weight="700">−</text>
+<text x="272" y="274" font-size="13" fill="#bbb" text-anchor="middle" font-weight="normal">3/6 = 0.50</text>
+<text x="175" y="308" font-size="12.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">AP = mean of the coloured precisions</text>
+<text x="545" y="24" font-size="14" fill="#222" text-anchor="middle" font-weight="600">precision vs recall</text>
+<rect x="420" y="62" width="83.3333" height="206" rx="0" fill="#f6c1d1" stroke="#fff" stroke-width="2" />
+<text x="461.667" y="170" font-size="14" fill="#222" text-anchor="middle" font-weight="600">1.00</text>
+<rect x="503.333" y="130.667" width="83.3333" height="137.333" rx="0" fill="#ddd2f7" stroke="#fff" stroke-width="2" />
+<text x="545" y="204.333" font-size="14" fill="#222" text-anchor="middle" font-weight="600">0.67</text>
+<rect x="586.667" y="113.5" width="83.3333" height="154.5" rx="0" fill="#cdeedf" stroke="#fff" stroke-width="2" />
+<text x="628.333" y="195.75" font-size="14" fill="#222" text-anchor="middle" font-weight="600">0.75</text>
+<line x1="420.0" y1="268.0" x2="682.0" y2="268.0" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<line x1="420.0" y1="268.0" x2="420.0" y2="48.0" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<polyline points="420.0,62.0 503.3,62.0 503.3,165.0 586.7,130.7 670.0,113.5 670.0,144.4 670.0,165.0" fill="none" stroke="#222" stroke-width="1.8"/>
+<circle cx="503.3" cy="62.0" r="4" fill="#222" stroke="#fff" stroke-width="1.5" />
+<circle cx="503.3" cy="165.0" r="4" fill="#222" stroke="#fff" stroke-width="1.5" />
+<circle cx="586.7" cy="130.7" r="4" fill="#222" stroke="#fff" stroke-width="1.5" />
+<circle cx="670.0" cy="113.5" r="4" fill="#222" stroke="#fff" stroke-width="1.5" />
+<circle cx="670.0" cy="144.4" r="4" fill="#222" stroke="#fff" stroke-width="1.5" />
+<circle cx="670.0" cy="165.0" r="4" fill="#222" stroke="#fff" stroke-width="1.5" />
+<text x="420" y="286" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0</text>
+<text x="503.333" y="286" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">1/3</text>
+<text x="586.667" y="286" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">2/3</text>
+<text x="670" y="286" font-size="11.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">1</text>
+<text x="412" y="66" font-size="11.5" fill="#8a8a8a" text-anchor="end" font-weight="normal">1</text>
+<text x="412" y="272" font-size="11.5" fill="#8a8a8a" text-anchor="end" font-weight="normal">0</text>
+<text x="545" y="308" font-size="12.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">recall</text>
+<text x="396" y="165.0" font-size="12.5" fill="#8a8a8a" text-anchor="middle" transform="rotate(-90 396 165.0)">precision</text>
+</svg>

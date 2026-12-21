@@ -6,9 +6,20 @@ description: Picking k distinct items fairly. Partial Fisher–Yates, reservoir 
 
 ## The idea
 
-*With* replacement, you put the ball back and it can come out again. *Without* replacement, each item comes out at most once. We want it **fair**: every set of $$k$$ items equally likely, so each item is picked with probability $$k/n$$.
+Working with a whole population is often slow and costly, and sometimes we can't even access all of it. So we use **sampling**: select a subset of units, and use it to estimate the characteristics of the whole population. For that to work, the sample should be representative, meaning it keeps roughly the same proportions as the population.
 
-In ML: shuffling into minibatches each epoch, train/val splits, negative sampling, subsampling a dataset that doesn't fit in memory, and picking $$k$$ distinct tokens or candidates from a distribution.
+There are two ways to draw it:
+
+- **With replacement**: each unit goes back after being drawn, so we might select the same one more than once. The draws are **independent**: one draw doesn't affect the next.
+- **Without replacement**: a drawn unit stays out, so each one is selected at most once. The draws are **dependent**: each one changes what's left for the next.
+
+This page is about sampling **without** replacement: picking $$k$$ different units out of $$n$$. We want the pick to be **fair**, meaning every possible sample has the same chance of being chosen.
+
+For example, picking 2 units out of A, B, C, D gives 6 possible samples: AB, AC, AD, BC, BD, CD. Fair means each has probability 1/6. A is in 3 of them, so it gets picked with probability 3/6 = 1/2. In general, each unit is picked with probability $$k/n$$ (here 2/4).
+
+In ML it is used all the time: 
+
+![Four uses in ML: minibatches, train/validation split, subsampling a huge file, picking distinct candidates](/assets/images/algorithms/sampling-without-replacement/why-it-matters.svg)
 
 ## Naive: draw and reject duplicates
 
