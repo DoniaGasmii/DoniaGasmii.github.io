@@ -25,7 +25,7 @@ In ML it is used all the time:
 
 Draw a random item; if you already have it, draw again. Fine when $$k \ll n$$, because repeats are rare. Bad when $$k$$ is close to $$n$$, because the last few picks keep hitting items you already have.
 
-**How bad?** Say we want all $$n$$ items. When $$m$$ are still missing, a draw finds a new one with probability $$m/n$$, so it takes $$n/m$$ draws on average. The first item takes 1 draw, the last one takes $$n$$. Add them all up:
+**How bad?** Say we want all $$n$$ items. When $$m$$ are still missing, a draw finds a new one with probability $$m/n$$, so it takes $$n/m$$ draws on average (like a die: a 6 has probability 1/6, so it takes 6 rolls on average). The first item takes $$n/n = 1$$ draw, the second $$n/(n-1)$$, and the last one $$n/1 = n$$. Add them all up:
 
 $$\frac{n}{n} + \frac{n}{n-1} + \cdots + \frac{n}{1} = n\left(1 + \frac12 + \cdots + \frac1n\right) \approx n \ln n$$
 
