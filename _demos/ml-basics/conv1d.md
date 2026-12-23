@@ -1,8 +1,10 @@
 ---
-title: 1D convolution
+title: 1D and 2D convolution
 date: 2026-12-21
-description: Slide a small filter along a sequence and take dot products. Output length, channels, padding, stride, and the loop version from scratch.
+description: Slide a small filter along a sequence (or an image) and take dot products. Output size, channels, padding, stride, and both versions from scratch.
 ---
+
+Honestly, before reading this, go watch 3Blue1Brown's [But what is a convolution?](https://www.youtube.com/watch?v=KuXjwB4LzSA). It explains the idea better than I ever could, and you might not even need to come back. (All of his videos are brilliant, by the way.) If you do come back, this page has from-scratch code for 1D and 2D and the PyTorch version, plus the padding, stride and shape details you'll need to actually use it.
 
 ## The idea
 
@@ -10,10 +12,12 @@ Slide a small filter (the **kernel**) along a sequence. At each position, multip
 
 $$y_t = \sum_{i=0}^{K-1} w_i\, x_{t+i}$$
 
-The same few weights are reused at every position, so the filter finds its pattern **wherever** it appears. Used on audio, sensor data, text and DNA.
+The same few weights are reused at every position, so the filter finds its pattern **wherever** it appears. In 2D it's the workhorse of computer vision (images). In 1D it's used on audio, sensor data, text and DNA.
 
 ![A kernel of size 3 sliding over 6 numbers](/assets/images/ml-basics/conv1d/sliding.svg)
 <p class="caption">The kernel [1, 0, -1] computes "left minus right", so it reacts to changes. Here 6 inputs and K = 3 give 4 outputs.</p>
+
+In general, $$L$$ inputs and a kernel of size $$K$$ give $$L - K + 1$$ outputs: that's how many places the kernel fits fully inside the sequence. Keeping only the full overlaps like this is called **valid**. If you want more outputs, pad the input with zeros first: just enough and the output is the **same** length as the input; pad all the way and you get every partial overlap, $$L + K - 1$$ outputs (**full**). These are the `mode` names in `np.correlate` and `np.convolve`. More on this in the padding section below.
 
 ## From scratch: one channel
 
@@ -25,6 +29,18 @@ def conv1d_simple(x, w):
 
 conv1d_simple([1, 2, 3, 1, 0, 2], [1, 0, -1])   # [-2, 1, 3, -1]
 ```
+
+## Hand-made kernels vs learned ones
+
+Before deep learning, people picked kernels by hand. Here are three classics run on a step up and back down, `x = [0, 0, 0, 8, 8, 8, 8, 0, 0]`:
+
+| Kernel | Output | What it does | In images |
+|---|---|---|---|
+| `[1/3, 1/3, 1/3]` | `[0, 2.7, 5.3, 8, 8, 5.3, 2.7]` | average of neighbours: smooths the steps | blur |
+| `[1, 0, -1]` | `[0, -8, -8, 0, 0, 8, 8]` | left minus right: zero where flat, big at the steps | edge detection |
+| `[-1, 2, -1]` | `[0, -8, 8, 0, 0, 8, -8]` | fires at the corners of the steps | sharpening |
+
+A CNN doesn't get these kernels from anyone: the weights start random and are **learned** by gradient descent, just like the weights of a linear layer. Whatever the loss rewards decides what they become. After training they're fixed, and every input goes through the same kernels. Early layers often rediscover edge detectors anyway. Deeper layers combine those into patterns no one would design by hand.
 
 ## Padding, stride and output length
 
@@ -91,9 +107,62 @@ F.conv1d(torch.tensor(x)[None], torch.tensor(w))   # [[[-2, 1, 3, -1]]]
 - **Dilated**: leave gaps between the kernel's inputs to see further with the same number of weights. With dilation $$D$$, replace $$K$$ by $$D(K - 1) + 1$$ in the length formula.
 - **Causal**: pad only on the left, with $$K - 1$$ zeros, so $$y_t$$ never sees the future. [WaveNet](https://arxiv.org/abs/1609.03499) generates audio with causal, dilated convolutions.
 
+## 2D: the same thing, in two directions
+
+For images, the kernel is a small grid that slides right **and** down. At each spot, multiply the overlapping numbers and add them up, same as before:
+
+$$y_{r,c} = \sum_{i=0}^{K_H-1} \sum_{j=0}^{K_W-1} w_{i,j}\, x_{r+i,\,c+j}$$
+
+The length formula applies to each axis separately: one for the height, one for the width.
+
+**Tiny example:** a 4×6 image that's dark on the left and bright on the right, and a 3×3 kernel that does "left minus right" on every row (the 2D version of `[1, 0, -1]`):
+
+```
+image                  kernel         output (2×4)
+0 0 0 9 9 9            1 0 -1         0 -27 -27  0
+0 0 0 9 9 9            1 0 -1         0 -27 -27  0
+0 0 0 9 9 9            1 0 -1
+0 0 0 9 9 9
+```
+
+The output is zero over the flat parts and large where the window covers the edge: a vertical edge detector. Transpose the kernel and it finds horizontal edges instead (here, all zeros).
+
+### From scratch, without loops
+
+This version is adapted from [TorchCode](https://github.com/duoan/TorchCode/blob/master/solutions/22_conv2d_solution.ipynb), a great set of exercises for writing PyTorch stuff from scratch:
+
+```python
+import torch
+import torch.nn.functional as F
+
+def my_conv2d(x, weight, bias=None, stride=1, padding=0):
+    # x: (B, C_in, H, W)   weight: (C_out, C_in, kH, kW)
+    if padding > 0:
+        x = F.pad(x, [padding] * 4)                  # left, right, top, bottom
+    C_out, _, kH, kW = weight.shape
+    patches = x.unfold(2, kH, stride).unfold(3, kW, stride)
+    # patches: (B, C_in, H_out, W_out, kH, kW)
+    out = torch.einsum('bihwjk,oijk->bohw', patches, weight)
+    if bias is not None:
+        out = out + bias.view(1, -1, 1, 1)
+    return out
+
+x = torch.randn(1, 3, 8, 8)
+w = torch.randn(16, 3, 3, 3)
+my_conv2d(x, w).shape                                    # (1, 16, 6, 6)
+torch.allclose(my_conv2d(x, w), F.conv2d(x, w), atol=1e-4)   # True
+```
+
+**The two lines to understand:**
+
+- `x.unfold(dim, size, step)` cuts windows along one axis and puts them in a new last axis. Doing it along the height, then along the width, gives every kH×kW patch, ready to use: (1, 3, 8, 8) → (1, 3, 6, 8, 3) → (1, 3, 6, 6, 3, 3).
+- The `einsum` reads like the formula: for each image `b`, output channel `o` and position `h, w`, multiply the patch by the kernel and sum over the input channels `i` and the kernel grid `j, k`.
+
+Same trick works in 1D: `x.unfold(-1, K, stride)` gives all the windows, then one `einsum`.
+
 ## In one sentence
 
-A 1D convolution is the same small dot product repeated at every position, with $$\lfloor (L + 2P - K)/S \rfloor + 1$$ outputs.
+A convolution is the same small dot product repeated at every position, with $$\lfloor (L + 2P - K)/S \rfloor + 1$$ outputs along each axis.
 
 ## Quick-fire questions
 

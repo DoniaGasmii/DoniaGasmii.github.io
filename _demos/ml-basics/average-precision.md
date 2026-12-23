@@ -6,11 +6,9 @@ description: One number for how well a binary classifier ranks positives above n
 
 ## The idea
 
-A binary classifier gives each example a score. Sort by score, highest first. **Average precision (AP)** asks: *are the positives at the top?*
+A classifier gives each example a score. Sort by score, highest first. **Average precision (AP)** asks one question: *are the positives at the top?*
 
-Walk down the ranking. Each time you hit a positive, note the precision so far. AP is the mean of those.
-
-First, the two ingredients:
+**Recipe:** walk down the ranking. Each time you hit a positive, write down the precision so far. AP is the average of those numbers.
 
 - **Precision**: of the examples I flagged, how many are really positive? $$TP / (TP + FP)$$
 - **Recall**: of all the real positives, how many did I flag? $$TP / (TP + FN)$$
@@ -20,11 +18,25 @@ First, the two ingredients:
 
 $$\text{AP} = \frac{1}{3}\left(\frac{1}{1} + \frac{2}{3} + \frac{3}{4}\right) \approx 0.81$$
 
+- **A negative high up hurts.** Rank 2 lowers the precision of every positive below it.
+- **Negatives at the bottom are free.** Ranks 5 and 6 don't change AP.
+
+## Why the curve matters: picking a threshold
+
+To turn scores into yes/no, pick a threshold: everything at or above it is called positive. Each point on the curve is one threshold, and moving it is a trade-off:
+
+| Threshold | Called positive | Precision | Recall | The cost |
+|---|---|---|---|---|
+| 0.9 | rank 1 | 1 | 1/3 | misses ranks 3 and 4 (false negatives) |
+| 0.6 | ranks 1–4 | 3/4 | 1 | rank 2 is a false alarm (false positive) |
+
+Lower the threshold and recall goes up, but precision usually goes down. AP sums up the whole curve in one number, so it judges the ranking itself without choosing a threshold.
+
 In general, with $$P_n$$ and $$R_n$$ the precision and recall at the $$n$$-th threshold:
 
 $$\text{AP} = \sum_n (R_n - R_{n-1})\, P_n$$
 
-It's the same thing: recall only goes up when you hit a positive, by 1 / (number of positives).
+This is the same recipe: recall only goes up when you hit a positive, by 1 / (number of positives), so only the positives count, each with weight 1/3 here.
 
 ## From scratch
 
