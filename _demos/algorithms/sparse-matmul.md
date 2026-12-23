@@ -4,6 +4,9 @@ date: 2026-12-20
 description: Multiplying matrices that are mostly zeros. Store only the nonzeros (CSR), skip the products that can't matter, and know when it's actually faster.
 ---
 
+> It is my experience that proofs involving matrices can be shortened by 50% if one throws the matrices out.
+> <span class="caption">— Emil Artin</span>
+
 ## The idea
 
 When most entries are 0, most of the work in $$C = AB$$ is multiplying zeros. So: **store only the nonzeros, and only multiply pairs that can produce something.**
