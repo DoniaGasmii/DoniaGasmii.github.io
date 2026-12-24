@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 156" width="700" height="156" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="700" height="156" fill="#fff"/>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#999"/></marker></defs>
+<rect x="12" y="50" width="80" height="50" rx="8" fill="#f1f1f1"/>
+<text x="52.0" y="79" font-size="11" fill="#222" text-anchor="middle" font-weight="600">data</text>
+<line x1="94" y1="75" x2="109" y2="75" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="111" y="50" width="80" height="50" rx="8" fill="#fde9c4"/>
+<text x="151.0" y="79" font-size="11" fill="#222" text-anchor="middle" font-weight="600">standardise</text>
+<line x1="193" y1="75" x2="208" y2="75" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="210" y="50" width="80" height="50" rx="8" fill="#ddd2f7"/>
+<text x="250.0" y="79" font-size="11" fill="#222" text-anchor="middle" font-weight="600">linear</text>
+<line x1="292" y1="75" x2="307" y2="75" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="309" y="50" width="80" height="50" rx="8" fill="#f6c1d1"/>
+<text x="349.0" y="79" font-size="11" fill="#222" text-anchor="middle" font-weight="600">batch norm</text>
+<line x1="391" y1="75" x2="406" y2="75" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="408" y="50" width="80" height="50" rx="8" fill="#cdeedf"/>
+<text x="448.0" y="79" font-size="11" fill="#222" text-anchor="middle" font-weight="600">ReLU</text>
+<line x1="490" y1="75" x2="505" y2="75" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="507" y="50" width="80" height="50" rx="8" fill="#ddd2f7"/>
+<text x="547.0" y="79" font-size="11" fill="#222" text-anchor="middle" font-weight="600">linear</text>
+<line x1="589" y1="75" x2="604" y2="75" stroke="#999" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="606" y="50" width="80" height="50" rx="8" fill="#f1f1f1"/>
+<text x="646.0" y="79" font-size="11" fill="#222" text-anchor="middle" font-weight="600">output</text>
+<text x="151.0" y="30" font-size="12" fill="#8a8a8a" text-anchor="middle" font-weight="normal">preprocessing</text>
+<text x="398.5" y="30" font-size="12" fill="#8a8a8a" text-anchor="middle" font-weight="normal">inside the network</text>
+<text x="151.0" y="124" font-size="12" fill="#222" text-anchor="middle" font-weight="normal">once, before training</text>
+<text x="151.0" y="141" font-size="12" fill="#8a8a8a" text-anchor="middle" font-weight="normal">on the raw features</text>
+<text x="349.0" y="124" font-size="12" fill="#222" text-anchor="middle" font-weight="normal">at every training step</text>
+<text x="349.0" y="141" font-size="12" fill="#8a8a8a" text-anchor="middle" font-weight="normal">on the layer's outputs</text>
+</svg>
