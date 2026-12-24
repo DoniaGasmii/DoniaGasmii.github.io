@@ -84,41 +84,37 @@ def merge_pair(symbols, pair):
             i += 1
     return out
 
-def train_bpe(text, num_merges):
-    # 1. split into words, count them, cut each word into characters
-    #    {('h', 'u', 'g'): 10, ('p', 'u', 'g'): 5, ...}
-    words = Counter(tuple(word) for word in text.split())
-    merges = []
-    for _ in range(num_merges):
-        # 2. count neighbouring pairs, weighted by how often each word appears
-        pairs = Counter()
-        for word, freq in words.items():
-            for pair in zip(word, word[1:]):
-                pairs[pair] += freq
-        if not pairs:
-            break                                    # every word is already one token
-        # 3. merge the most frequent pair, in every word
-        best = max(pairs, key=pairs.get)
-        merges.append(best)
-        words = Counter({tuple(merge_pair(list(w), best)): freq for w, freq in words.items()})
-    return merges
+class BPETokenizer:
+    def train(self, text, num_merges):
+        # 1. split into words, count them, cut each word into characters
+        #    {('h', 'u', 'g'): 10, ('p', 'u', 'g'): 5, ...}
+        words = Counter(tuple(word) for word in text.split())
+        self.merges = []
+        for _ in range(num_merges):
+            # 2. count neighbouring pairs, weighted by how often each word appears
+            pairs = Counter()
+            for word, freq in words.items():
+                for pair in zip(word, word[1:]):
+                    pairs[pair] += freq
+            if not pairs:
+                break                                # every word is already one token
+            # 3. merge the most frequent pair, in every word
+            best = max(pairs, key=pairs.get)
+            self.merges.append(best)
+            words = Counter({tuple(merge_pair(list(w), best)): freq for w, freq in words.items()})
+
+        # 4. give every token an id: unknown, space, the characters, then one per merge
+        chars = sorted(set("".join(text.split())))
+        tokens = ["<unk>", " "] + chars + [a + b for a, b in self.merges]
+        self.vocab = {tok: i for i, tok in enumerate(dict.fromkeys(tokens))}
+        self.id_to_token = {i: tok for tok, i in self.vocab.items()}
 ```
 
 Counting each distinct word once, weighted by its count, is what makes this fast on real data: " the" appears billions of times, but its pairs are counted once.
 
-The output is an **ordered list of merges**, and that list *is* the tokenizer. Why not just keep the vocab? Because the same word can be cut in several ways from the same pieces: "hugs" could be `hug + s`, `h + ug + s` or `h + u + g + s`. Replaying the merges in the order they were learned (they build on each other: `h ug → hug` needs `ug` first) always reproduces the cut made in training, so the model always sees the same pieces for the same text.
+The key result is `self.merges`, an **ordered list of merges**: that list *is* the tokenizer. The vocab alone isn't enough to encode, because the same word can be cut in several ways from the same pieces: "hugs" could be `hug + s`, `h + ug + s` or `h + u + g + s`. Replaying the merges in the order they were learned (they build on each other: `h ug → hug` needs `ug` first) always reproduces the cut made in training, so the model always sees the same pieces for the same text.
 
-The model still needs numbers, so we give every token an id: the characters seen in training, then one new token per merge (plus a space and an "unknown" token, used below).
-
-```python
-def build_vocab(text, merges):
-    """token -> id: unknown, space, every character seen in training, then one token per merge."""
-    chars = sorted(set("".join(text.split())))
-    tokens = ["<unk>", " "] + chars + [a + b for a, b in merges]
-    return {tok: i for i, tok in enumerate(dict.fromkeys(tokens))}
-```
-
-On the worked example this gives `<unk>` = 0, space = 1, `b g h n p s u` = 2 to 8, then `ug` = 9, `un` = 10, `hug` = 11.
+The model needs numbers, so step 4 gives every token an id. A space token and an "unknown" token are added for encoding (below). On the worked example: `<unk>` = 0, space = 1, `b g h n p s u` = 2 to 8, then `ug` = 9, `un` = 10, `hug` = 11.
 
 ## Using the tokenizer: encoding and decoding
 
@@ -135,16 +131,17 @@ To cut new text, **replay the merges in the order they were learned**:
 The diagram above shows it on "hugs", and on "hun", a word never seen in training that still gets known pieces.
 
 ```python
-def encode(text, merges, vocab):
-    ids = []
-    for n, word in enumerate(text.split()):
-        if n > 0:
-            ids.append(vocab[" "])                   # a space token between words
-        symbols = list(word)                         # start from characters
-        for pair in merges:                          # replay the merges, in training order
-            symbols = merge_pair(symbols, pair)
-        ids += [vocab.get(s, vocab["<unk>"]) for s in symbols]
-    return ids
+# class BPETokenizer, continued
+    def encode(self, text):
+        ids = []
+        for n, word in enumerate(text.split()):
+            if n > 0:
+                ids.append(self.vocab[" "])          # a space token between words
+            symbols = list(word)                     # start from characters
+            for pair in self.merges:                 # replay the merges, in training order
+                symbols = merge_pair(symbols, pair)
+            ids += [self.vocab.get(s, self.vocab["<unk>"]) for s in symbols]
+        return ids
 ```
 
 ### Decoding: ids → text
@@ -152,9 +149,9 @@ def encode(text, merges, vocab):
 Decoding is the easy direction: look up the token of each id and glue them together. The space tokens put the spaces back.
 
 ```python
-def decode(ids, vocab):
-    id_to_token = {i: tok for tok, i in vocab.items()}
-    return "".join(id_to_token[i] for i in ids)
+# class BPETokenizer, continued
+    def decode(self, ids):
+        return "".join(self.id_to_token[i] for i in ids)
 ```
 
 Putting it together, on the corpus from the worked example:
@@ -162,15 +159,15 @@ Putting it together, on the corpus from the worked example:
 ```python
 # Demo
 corpus = "hug " * 10 + "pug " * 5 + "pun " * 12 + "bun " * 4 + "hugs " * 5
-merges = train_bpe(corpus, num_merges=3)
-vocab = build_vocab(corpus, merges)
-print(merges)                       # [('u', 'g'), ('u', 'n'), ('h', 'ug')]
+tok = BPETokenizer()
+tok.train(corpus, num_merges=3)
+print(tok.merges)                   # [('u', 'g'), ('u', 'n'), ('h', 'ug')]
 
-ids = encode("hun bug", merges, vocab)
+ids = tok.encode("hun bug")
 print(ids)                          # [4, 10, 1, 2, 9] = h + un + " " + b + ug
-print(decode(ids, vocab))           # hun bug
+print(tok.decode(ids))              # hun bug
 
-print(decode(encode("hugz", merges, vocab), vocab))   # hug<unk>
+print(tok.decode(tok.encode("hugz")))   # hug<unk>
 ```
 
 "hun" and "bug" never appear in the training text, but they're still cut into pieces the tokenizer knows. "z" was never seen at all, so it becomes `<unk>` and is lost for good. That's the weak spot of starting from characters, and exactly what byte-level BPE fixes: with all 256 bytes in the vocabulary, any text can be encoded and decoded back perfectly.
@@ -186,7 +183,7 @@ print(decode(encode("hugz", merges, vocab), vocab))   # hug<unk>
 ## Practice
 
 - [Tiktokenizer](https://tiktokenizer.vercel.app/): paste any text and see exactly how GPT-4o, Llama 3 and others cut it. Try numbers, code, another language, and words with and without a leading space.
-- [minbpe](https://github.com/karpathy/minbpe) by Andrej Karpathy: the same algorithm as above, step by step, up to a GPT-4-style tokenizer. A good exercise is to rewrite `train_bpe` and `encode` yourself without looking, then compare.
+- [minbpe](https://github.com/karpathy/minbpe) by Andrej Karpathy: the same algorithm as above, step by step, up to a GPT-4-style tokenizer. A good exercise is to rewrite `train` and `encode` yourself without looking, then compare.
 
 ## Quick-fire interview questions
 
