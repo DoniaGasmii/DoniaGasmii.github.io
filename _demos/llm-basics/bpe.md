@@ -1,7 +1,7 @@
 ---
 title: BPE tokenization
 date: 2026-12-17
-description: How byte-pair encoding builds a vocabulary, a worked example, a 40-line implementation and interview questions.
+description: How byte-pair encoding builds a vocabulary, a worked example, a 50-line implementation and interview questions.
 ---
 
 *Part of [How LLMs work](/demos/how-llms-work/).*
@@ -66,42 +66,59 @@ Notice `p u` was the second most frequent pair at the start, but after `u` got u
 
 ## Building the tokenizer ("training")
 
-This is the version to know for interviews: byte-level, with no pre-splitting into words (so it can merge across spaces, unlike production tokenizers).
+This is the textbook version ([Sennrich et al.](https://arxiv.org/abs/1508.07909)), and exactly what the worked example does: split the text into words, cut each word into characters, and only merge inside a word. Real tokenizers like GPT-2's change two details: they start from **bytes** instead of characters (so nothing is ever unknown, see above), and they glue the space to the front of the next word (`" cat"`) instead of keeping it separate.
 
 ```python
 from collections import Counter
 
-def get_pair_counts(ids):
-    """[1, 2, 3, 1, 2] -> {(1, 2): 2, (2, 3): 1, (3, 1): 1}"""
-    return Counter(zip(ids, ids[1:]))
-
-def merge(ids, pair, new_id):
-    """Replace every occurrence of `pair` in `ids` with `new_id`, left to right."""
+def merge_pair(symbols, pair):
+    """Replace every `pair` in `symbols` with one merged token, left to right.
+    ['h', 'u', 'g'], ('u', 'g') -> ['h', 'ug']"""
     out, i = [], 0
-    while i < len(ids):
-        if i < len(ids) - 1 and (ids[i], ids[i + 1]) == pair:
-            out.append(new_id)
-            i += 2                          # skip both halves of the pair
+    while i < len(symbols):
+        if i < len(symbols) - 1 and (symbols[i], symbols[i + 1]) == pair:
+            out.append(symbols[i] + symbols[i + 1])
+            i += 2                                   # skip both halves of the pair
         else:
-            out.append(ids[i])
+            out.append(symbols[i])
             i += 1
     return out
 
-def train_bpe(text, vocab_size):
-    ids = list(text.encode("utf-8"))        # start from raw bytes: ids 0..255
-    # (id, id) -> new id, in order of creation
-    merges = {}
-    for new_id in range(256, vocab_size):
-        counts = get_pair_counts(ids)
-        if not counts:
-            break
-        pair = max(counts, key=counts.get)  # most frequent pair wins
-        ids = merge(ids, pair, new_id)
-        merges[pair] = new_id
+def train_bpe(text, num_merges):
+    # 1. split into words, count them, cut each word into characters
+    #    {('h', 'u', 'g'): 10, ('p', 'u', 'g'): 5, ...}
+    words = Counter(tuple(word) for word in text.split())
+    merges = []
+    for _ in range(num_merges):
+        # 2. count neighbouring pairs, weighted by how often each word appears
+        pairs = Counter()
+        for word, freq in words.items():
+            for pair in zip(word, word[1:]):
+                pairs[pair] += freq
+        if not pairs:
+            break                                    # every word is already one token
+        # 3. merge the most frequent pair, in every word
+        best = max(pairs, key=pairs.get)
+        merges.append(best)
+        words = Counter({tuple(merge_pair(list(w), best)): freq for w, freq in words.items()})
     return merges
 ```
 
-The output is an **ordered list of merges**. That list *is* the tokenizer. Why return the merges and not the vocab? Because the same text can often be cut in several ways with the same pieces: "hugs" could be `hug + s` or `h + ug + s` or `h + u + g + s`. Replaying the merges in order always gives the split the model saw in training, and the vocab can be rebuilt from the merges anyway (256 bytes, plus `a + b` for each merge).
+Counting each distinct word once, weighted by its count, is what makes this fast on real data: " the" appears billions of times, but its pairs are counted once.
+
+The output is an **ordered list of merges**. That list *is* the tokenizer. Why return the merges and not the vocab? Because the same text can often be cut in several ways with the same pieces: "hugs" could be `hug + s` or `h + ug + s` or `h + u + g + s`. Replaying the merges in order always gives the split the model saw in training.
+
+The model still needs numbers, so we give every token an id: the characters seen in training, then one new token per merge (plus a space and an "unknown" token, used below).
+
+```python
+def build_vocab(text, merges):
+    """token -> id: unknown, space, every character seen in training, then one token per merge."""
+    chars = sorted(set("".join(text.split())))
+    tokens = ["<unk>", " "] + chars + [a + b for a, b in merges]
+    return {tok: i for i, tok in enumerate(dict.fromkeys(tokens))}
+```
+
+On the worked example this gives `<unk>` = 0, space = 1, `b g h n p s u` = 2 to 8, then `ug` = 9, `un` = 10, `hug` = 11.
 
 ## Using the tokenizer: encoding and decoding
 
@@ -111,73 +128,63 @@ The output is an **ordered list of merges**. That list *is* the tokenizer. Why r
 
 To cut new text, **replay the merges in the order they were learned**:
 
-1. Split the text into bytes.
-2. Look at every pair of neighbouring tokens, and keep only those that are merges.
-3. If there are none, stop.
-4. Otherwise apply the one that was learned **earliest** (the lowest new id), everywhere.
-5. Go back to 2.
+1. Split the text into words, and each word into characters.
+2. Go through the merges in training order, and apply each one everywhere in the word.
+3. Look up the id of each token. Put a space token between words.
 
 With the three merges from the example (1: `u g → ug`, 2: `u n → un`, 3: `h ug → hug`), encoding **"hugs"**:
 
-| Tokens | Pairs that are merges | Apply |
-| --- | --- | --- |
-| `h u g s` | `(u, g)` = merge 1 | merge 1 |
-| `h ug s` | `(h, ug)` = merge 3 | merge 3 |
-| `hug s` | none: `(hug, s)` was never learned | **stop** |
+| Merge (in order) | Tokens after it |
+| --- | --- |
+| start | `h u g s` |
+| 1: `u g → ug` | `h ug s` |
+| 2: `u n → un` | `h ug s` (no `u n` here) |
+| 3: `h ug → hug` | `hug s` |
 
-Result: `hug + s`. A word never seen in training works the same way: "hun" → `h u n` → `h un` (merge 2) → stop, so `h + un`.
+Result: `hug + s`, so ids `[11, 7]`. A word never seen in training works the same way: "hun" → `h u n` → `h un` (merge 2), so `h + un`.
 
 Why the training order? Merges build on each other: `h ug → hug` only makes sense after `ug` exists. Replaying them in order cuts the text exactly the way training did, so the model always sees the same pieces for the same text.
 
 ```python
-def encode(text, merges):
-    ids = list(text.encode("utf-8"))
-    while len(ids) >= 2:
-        pairs = set(zip(ids, ids[1:]))
-        # the pair learned EARLIEST (lowest new id); non-merges get infinity
-        pair = min(pairs, key=lambda p: merges.get(p, float("inf")))
-        if pair not in merges:
-            break                           # nothing left to merge
-        ids = merge(ids, pair, merges[pair])
+def encode(text, merges, vocab):
+    ids = []
+    for n, word in enumerate(text.split()):
+        if n > 0:
+            ids.append(vocab[" "])                   # a space token between words
+        symbols = list(word)                         # start from characters
+        for pair in merges:                          # replay the merges, in training order
+            symbols = merge_pair(symbols, pair)
+        ids += [vocab.get(s, vocab["<unk>"]) for s in symbols]
     return ids
 ```
 
 ### Decoding: ids → text
 
-Decoding is the easy direction, just a lookup:
-
-1. Ids 0 to 255 are single bytes.
-2. Go through the merges **in order**: each new id stands for the bytes of `a` followed by the bytes of `b`. (In order, because `hug` needs `ug` to exist first.) This rebuilt table *is* the vocabulary.
-3. Replace each id by its bytes, glue them together, and decode the bytes as UTF-8.
+Decoding is the easy direction: look up the token of each id and glue them together. The space tokens put the spaces back.
 
 ```python
-def decode(ids, merges):
-    vocab = {i: bytes([i]) for i in range(256)}
-    # dicts keep insertion order, so parents come first
-    for (a, b), new_id in merges.items():
-        vocab[new_id] = vocab[a] + vocab[b]
-    return b"".join(vocab[i] for i in ids).decode("utf-8", errors="replace")
+def decode(ids, vocab):
+    id_to_token = {i: tok for tok, i in vocab.items()}
+    return "".join(id_to_token[i] for i in ids)
 ```
 
-`errors="replace"`: a model can generate ids that cut a multi-byte character in half (an emoji is 4 bytes), which isn't valid UTF-8. This prints � instead of crashing.
-
-Putting it together:
+Putting it together, on the corpus from the worked example:
 
 ```python
 # Demo
-text = "the cat sat on the mat. the dog sat on the log. " * 10
-merges = train_bpe(text, vocab_size=270)       # 14 merges
-# first merges: t+h -> "th", th+e -> "the", the+" " -> "the ", a+t -> "at"
+corpus = "hug " * 10 + "pug " * 5 + "pun " * 12 + "bun " * 4 + "hugs " * 5
+merges = train_bpe(corpus, num_merges=3)
+vocab = build_vocab(corpus, merges)
+print(merges)                       # [('u', 'g'), ('u', 'n'), ('h', 'ug')]
 
-encode("the cat", merges)    # 7 bytes -> 3 tokens: "the " + "c" + "at"
-encode("the rat", merges)    # never seen, still 3 tokens: "the " + "r" + "at"
+ids = encode("hun bug", merges, vocab)
+print(ids)                          # [4, 10, 1, 2, 9] = h + un + " " + b + ug
+print(decode(ids, vocab))           # hun bug
 
-s = "unseen zebra 🦓"
-len(encode(s, merges))                 # 17: no useful merges, so one token per byte
-decode(encode(s, merges), merges) == s  # True
+print(decode(encode("hugz", merges, vocab), vocab))   # hug<unk>
 ```
 
-"the rat" never appears in the training text, but it's still cut into pieces the tokenizer knows. Text with nothing in common with the training data falls back to single bytes: long, but it still decodes perfectly.
+"hun" and "bug" never appear in the training text, but they're still cut into pieces the tokenizer knows. "z" was never seen at all, so it becomes `<unk>` and is lost for good. That's the weak spot of starting from characters, and exactly what byte-level BPE fixes: with all 256 bytes in the vocabulary, any text can be encoded and decoded back perfectly.
 
 ## Why tokenization causes weird LLM behaviour
 
