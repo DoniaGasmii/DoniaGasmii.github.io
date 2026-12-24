@@ -15,7 +15,7 @@ A neural network can't read text, only numbers. **Tokenization** is the very fir
 A few things worth knowing from the start:
 
 - The tokenizer is **built from a large sample of text before the model is trained**, and then **frozen**. People call this step "training", but there are no weights and no gradients: BPE just counts which pieces of text appear next to each other most often.
-- The model and its tokenizer are a **tightly coupled pair**. The model learns one embedding vector per id (e.g. "id 3797 = cat"). Swap in a new tokenizer where 3797 means "ization", and every time the text contains "ization", the model looks up id 3797 and gets the embedding vector it learned for "cat". (Adding a few new tokens, like chat special tokens, is fine: they just get new vectors, learned from scratch during fine-tuning.)
+- The model and its tokenizer are a **tightly coupled pair**: the model learns one embedding vector per id. If id 3797 was "cat" in training and a new tokenizer uses 3797 for "ization", every "ization" gets the embedding vector learned for "cat". (Adding new tokens, like chat special tokens, is fine: they get new vectors, learned during fine-tuning.)
 - **Everything is counted in tokens**: context length, training data size ("15T tokens"), API pricing, and generation speed.
 - The model's **entire view of the world** goes through this lens: it sees the pieces, never the letters inside them. If a word is cut into odd pieces, those odd pieces are all the model gets (more on that below).
 
@@ -34,6 +34,8 @@ A few things worth knowing from the start:
 Instead of guessing how to split words, BPE starts with individual characters (or bytes) and repeatedly merges the most frequent adjacent pair of tokens, until the vocabulary reaches the size you want. Frequent words end up as a single token (`"the"`), while rarer words are built from a few pieces (`"token"` + `"ization"`).
 
 **Why is nothing ever unknown? (byte-level BPE)** Since GPT-2, BPE starts from the **256 possible bytes**, not characters. Any text (emoji and Chinese included) is a sequence of bytes, and merges only *add* tokens, so the 256 bytes are always in the vocabulary. An unseen word is simply split into smaller known pieces, down to single bytes if needed. GPT-2's vocabulary: 50,257 = 256 bytes + 50,000 merges + 1 end-of-text token.
+
+<div class="box" markdown="1">
 
 <h3 class="pink">A tiny worked example</h3>
 
@@ -64,6 +66,8 @@ Recount: `h ug` = 15, `p un` = 12, `p ug` = 5, `ug s` = 5, `b un` = 4.
 
 Notice `p u` was the second most frequent pair at the start, but after `u` got used up by `ug` and `un`, it dropped. That's why you **recount after every merge**.
 
+</div>
+
 ## Building the tokenizer ("training")
 
 This is the textbook version ([Sennrich et al.](https://arxiv.org/abs/1508.07909)), and exactly what the worked example does: split the text into words, cut each word into characters, and only merge inside a word. Real tokenizers like GPT-2's change two details: they start from **bytes** instead of characters (so nothing is ever unknown, see above), and they glue the space to the front of the next word (`" cat"`) instead of keeping it separate.
@@ -85,6 +89,11 @@ def merge_pair(symbols, pair):
     return out
 
 class BPETokenizer:
+    def __init__(self):
+        self.merges = []          # ordered list of pairs: this IS the tokenizer
+        self.vocab = {}           # token -> id
+        self.id_to_token = {}     # id -> token
+
     def train(self, text, num_merges):
         # 1. split into words, count them, cut each word into characters
         #    {('h', 'u', 'g'): 10, ('p', 'u', 'g'): 5, ...}
