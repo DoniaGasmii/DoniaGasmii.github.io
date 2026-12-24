@@ -23,7 +23,7 @@ It goes fast but doesn't skip steps. The parts that come up in coding interviews
 
 Models don't read letters or words, they read **token ids**: integers from a fixed vocabulary of subword pieces. "unbelievable" might become `un` + `believ` + `able`. Common words are one token, rare words get split, and nothing is ever "unknown" because you can always fall back to single bytes.
 
-Vocabulary sizes: about 50k for GPT-2, 32k for Llama 2, 128k for Llama 3. The algorithm behind most of them is **BPE** → [BPE, from scratch](/demos/bpe/) (with interview exercises).
+Vocabulary sizes: about 50k for GPT-2, 32k for Llama 2, 128k for Llama 3. The algorithm behind most of them is **BPE** → [BPE tokenization](/demos/bpe/) (with interview exercises).
 
 ## 2. Embeddings
 
