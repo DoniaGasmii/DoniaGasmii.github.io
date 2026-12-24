@@ -14,10 +14,10 @@ A neural network can't read text, only numbers. **Tokenization** is the very fir
 
 A few things worth knowing from the start:
 
-- The tokenizer is **built from a large sample of text before the model is trained**, and then **frozen**. People call this step "training", but there are no weights and no gradients: BPE just counts which pieces of text appear next to each other most often.
-- The model and its tokenizer are a **tightly coupled pair**: the model learns one embedding vector per id. If id 3797 was "cat" in training and a new tokenizer uses 3797 for "ization", every "ization" gets the embedding vector learned for "cat". (Adding new tokens, like chat special tokens, is fine: they get new vectors, learned during fine-tuning.)
-- **Everything is counted in tokens**: context length, training data size ("15T tokens"), API pricing, and generation speed.
-- The model's **entire view of the world** goes through this lens: it sees the pieces, never the letters inside them. If a word is cut into odd pieces, those odd pieces are all the model gets (more on that below).
+- The tokenizer is **built from a sample of text before the model is trained**, then **frozen**. People call this "training", but there are no weights or gradients: BPE just counts which pieces of text appear together most often.
+- The model and its tokenizer are a **tightly coupled pair**: the model learns one embedding vector per id. If id 3797 meant "cat" in training and a new tokenizer uses it for "ization", every "ization" gets the "cat" vector. (Adding new tokens, like chat special tokens, is fine: their vectors are learned during fine-tuning.)
+- **Everything is counted in tokens**: context length, training data ("15T tokens"), API pricing, generation speed.
+- The model **only sees the pieces**, never the letters inside them. If a word is cut into odd pieces, that's all the model gets (more on that below).
 
 ## Ways to split text: words, characters or subwords?
 
@@ -183,11 +183,11 @@ print(tok.decode(tok.encode("hugz")))   # hug<unk>
 
 ## Why tokenization causes weird LLM behaviour
 
-- **Counting letters** ("how many r's in strawberry?"): in GPT-4o's tokenizer, " strawberry" (with its leading space) is **one single token**, and "strawberry" alone is `st` + `raw` + `berry`. Either way, the model never sees ten letters.
-- **Arithmetic**: numbers get split inconsistently ("1234" might be `12` + `34`, "1235" might be `123` + `5`). Llama 3 and others split digits into groups to help.
-- **Non-English text** often needs many more tokens for the same meaning, so it's slower, more expensive, and the model sees less of it per context window.
-- **Glitch tokens**: tokens that existed in the tokenizer's training data but almost never in the model's, so their embeddings are barely trained (the famous "SolidGoldMagikarp").
-- **Trailing spaces matter**: " cat" and "cat" are different tokens, which is why prompt templates are picky.
+- **Counting letters**: ask "how many r's are in strawberry?" and models famously answered 2 (it's 3). The model never sees the letters: in GPT-4o's tokenizer, " strawberry" is **a single token** (and `st` + `raw` + `berry` without the leading space). To count the r's, it has to remember how that token is spelled.
+- **Arithmetic**: in GPT-2's tokenizer, numbers are cut by how common the pieces were, so `1020` is `10` + `20`, `1120` is `1` + `120`, `1002` is `100` + `2`, and `1000` is one token. Units and tens never sit in the same place, so the model can't line digits up to add them. GPT-4 and Llama 3 fix this by cutting numbers into chunks of at most 3 digits before BPE runs: `1234567` is always `123` + `456` + `7`.
+- **Non-English text**: the context window, speed and price are all counted in tokens, so a language that needs more tokens for the same meaning gets less text in the window, slower generation and a bigger bill. One sentence in GPT-2's English-heavy tokenizer: 17 tokens in English, 45 in Arabic, 81 in Hindi. GPT-4o's tokenizer, trained on many more languages, needs about 16 for all three.
+- **Glitch tokens**: a token's embedding only gets trained when the token shows up in the model's training data. " SolidGoldMagikarp", a Reddit username, was frequent enough in the tokenizer's data to become one token in GPT-2/GPT-3, but almost absent from the model's data, so its embedding stayed nearly untrained. Asked to repeat it, models answered "distribute" or refused. The fix: train the tokenizer on the same kind of data as the model.
+- **Trailing spaces matter**: the space belongs to the next word (`" Paris"` is one token). End a prompt with "The capital of France is " and the last token is a lone `" "`, so the model must continue with `"Paris"` without a space, a token it rarely saw there, and answers get worse. Chat templates are picky for the same reason: one extra space or missing newline gives tokens the model never saw in fine-tuning.
 
 ## Practice
 
@@ -196,17 +196,46 @@ print(tok.decode(tok.encode("hugz")))   # hug<unk>
 
 ## Quick-fire interview questions
 
-<details markdown="1">
-<summary>answers</summary>
+Answer out loud before opening.
 
-- *What does vocabulary size trade off?* Bigger vocab → shorter sequences (cheaper attention) but a bigger embedding matrix and LM head, and rarer tokens that are less trained.
-- *BPE vs WordPiece vs Unigram?* BPE merges the most frequent pair; WordPiece (BERT) merges the pair that most increases the likelihood of the data; Unigram (SentencePiece option) starts big and prunes tokens that matter least.
-- *What's SentencePiece?* A library that treats the raw text, spaces included (as `▁`), as the input, so no language-specific pre-splitting is needed. It can run BPE or Unigram. Llama 2 used it.
-- *What are special tokens?* Tokens like `<|endoftext|>` or `<|im_start|>` that are added by hand, never produced by merges, and used for chat templates. In [SFT](/demos/sft/), getting them right is half the battle.
-- *You train BPE only on English, then use it on Python code or Arabic. What happens?* Nothing crashes (bytes are always there), but there are few useful merges for that text, so it falls back to small pieces: many more tokens per word, so longer, slower, more expensive, and usually a weaker model on that language.
-- *Why can an LLM write a sonnet but struggle to spell "strawberry" backwards?* It never sees letters, only tokens like `st` + `raw` + `berry`. To reverse a word it has to *know* the spelling inside each token, which it only learned indirectly. Ask it to spell the word out first (one letter per token), and it gets much better.
-- *Why isn't the tokenizer learned end-to-end with the model?* Choosing where to cut is a discrete decision, so there's no gradient to backpropagate through it. And the model's embedding table needs fixed ids from the very first training step.
-- *Why encode by merge order and not by "longest matching token"?* Both give valid splits, but only merge order reproduces how the training text was cut. Longest-match can produce token sequences the model rarely saw (that's WordPiece's rule, not BPE's).
+<details markdown="1">
+<summary>theory questions</summary>
+
+**What does vocabulary size trade off?** A bigger vocabulary means more words fit in one token, so sequences are shorter: attention is cheaper and more text fits in the context window. But the embedding matrix and the LM head both have one row per token, so they grow (at 128k tokens × 4096 dimensions, that's 0.5B parameters each). And with more tokens, each one appears less often in training, so rare tokens get worse embeddings. Typical sizes today: 32k to 256k.
+
+**BPE vs WordPiece vs Unigram?** All three build a subword vocabulary; they differ in how they pick tokens. BPE merges the pair that appears **most often**. WordPiece (BERT) merges the pair whose parts appear together more than you'd expect by chance (count of `ab` divided by count of `a` × count of `b`), so it prefers pairs that really belong together, not just frequent letters. Unigram goes the other way: it starts with a huge vocabulary and repeatedly **removes** the tokens whose loss hurts the data's likelihood the least, until it reaches the target size.
+
+**What's SentencePiece?** A tokenizer library (by Google) that works on raw text directly. It doesn't split on spaces first: the space is just another character, written `▁`, so `"the cat"` becomes `▁the ▁cat`. That makes it work the same way for languages without spaces between words, like Chinese or Japanese. It can run BPE or Unigram. Llama 2 used it; Llama 3 switched to a tiktoken-style byte-level BPE.
+
+**What are special tokens?** Tokens like `<|endoftext|>`, `<|im_start|>` or `<|im_end|>` that are added to the vocabulary by hand, never created by merges. They mark structure: where a document ends, where each chat turn starts and who's speaking. During [SFT](/demos/sft/) the model learns what they mean, so the chat template must use exactly the same ones at inference. One subtlety: they must never be produced from user text. If a user types `<|im_end|>`, it should be encoded as ordinary characters, otherwise the user can fake the end of their turn.
+
+**You train BPE only on English, then use it on Python code or Arabic. What happens?** Nothing crashes: with byte-level BPE every byte is in the vocabulary, so any text can be encoded. But almost none of the merges fit that text, so it's cut into tiny pieces, often single bytes. More tokens per word means less text in the context window, slower generation, a higher price, and a weaker model on that language, because each token carries so little meaning. (The "Non-English text" bullet above shows the numbers.) For code there's another classic problem: runs of spaces for indentation each become separate tokens unless the tokenizer has merges for them.
+
+**Why can an LLM write a sonnet but struggle to spell "strawberry" backwards?** Writing a sonnet works at the level of words and meaning, which is what tokens carry. Reversing a word needs its letters, and the model never sees letters, only tokens like `st` + `raw` + `berry`. It only knows a token's spelling from having seen it spelled out somewhere in training, which is indirect and unreliable. Ask it to first write the word with spaces between letters (`s t r a w b e r r y`): now each letter is its own token, and reversing that list is easy.
+
+**Why isn't the tokenizer learned end-to-end with the model?** Training a model means following gradients: small changes to the weights that lower the loss. But "where do I cut this word" is a yes/no decision, not a smooth number, so there's no gradient to follow. And the model needs fixed ids from the very first step: its embedding table has one row per id, and if the meaning of the ids kept changing, everything learned so far would point to the wrong rows. So the tokenizer is built first, frozen, and the model is trained on top.
+
+**Why encode by merge order and not by "longest matching token"?** Both give a valid split, but they can disagree, and only merge order cuts new text the way the training text was cut. The model learned from the tokens training produced; a different split of the same word gives it token sequences it rarely saw, so it does worse. Longest-match is WordPiece's rule, not BPE's.
+</details>
+
+<details markdown="1">
+<summary>coding questions (follow-ups after you write the class)</summary>
+
+**What's the time complexity of `train`, and how would you speed it up?** Each round recounts every pair in every distinct word, then rewrites every word: O(W) per round, where W is the total length of the distinct words, so O(num_merges × W) overall. Real implementations only update what changed: they keep, for each pair, the words that contain it, and after merging `(a, b)` they only recount those words. A heap (priority queue) gives the most frequent pair without scanning them all.
+
+**And `encode`?** It loops over every merge for every word: O(num_merges × word length) per word, too slow with 50,000 merges. The standard fix: store each merge's rank (`{('u', 'g'): 0, ('u', 'n'): 1, ...}`), and in each step, merge only the pair in the word with the lowest rank, until none of its pairs is a merge. Also, **cache** each word's result: "the" is encoded once and reused.
+
+**Does `decode(encode(text)) == text` always hold for your code?** No, for two reasons. `text.split()` drops the exact whitespace, so double spaces, tabs and newlines all come back as a single space (`"hug  pug\nhug"` → `"hug pug hug"`). And any character never seen in training becomes `<unk>` and is lost. Byte-level BPE with a pre-split that keeps whitespace fixes both, and that's how GPT-2 guarantees a perfect round trip.
+
+**How do you break ties when two pairs have the same count?** `max` returns the first one it finds, which depends on dictionary order (the order words were first seen). That works, but it's fragile: change the order of the training text and you get a different tokenizer. For reproducibility, make the tie-break explicit, e.g. `max(pairs, key=lambda p: (pairs[p], p))` to pick the alphabetically largest pair.
+
+**What's wrong with counting pairs in "aaa"?** The pair `(a, a)` is counted twice (positions 0-1 and 1-2), but merging it can only happen once: `merge_pair` gives `aa + a`, because once the first two `a`s are merged, the middle one is used up. So overlapping pairs are slightly over-counted. Most implementations accept this; it rarely changes which pair wins.
+
+**How would you make it byte-level?** Start each word from `list(word.encode("utf-8"))` (numbers 0 to 255) instead of `list(word)`, give the merge result a new integer id (256, 257, …) instead of the string `a + b`, and decode by gluing bytes and calling `.decode("utf-8", errors="replace")`. The `errors="replace"` matters: a model can output ids that cut a multi-byte character (an emoji is 4 bytes) in half, which isn't valid UTF-8.
+
+**How would you add special tokens?** Give them ids after the merges. In `encode`, first split the text on the special-token strings, map each one directly to its id, and run BPE only on the text in between, so merges never break a special token apart. Add a flag so user input can't produce them: `<|endoftext|>` typed by a user should be encoded as plain characters.
+
+**What happens if `num_merges` is bigger than possible?** At some point every word is a single token, so there are no pairs left: `pairs` is empty and the loop stops (`if not pairs: break`). Without that check, `max` of an empty dictionary crashes.
 </details>
 
 ## In one sentence
