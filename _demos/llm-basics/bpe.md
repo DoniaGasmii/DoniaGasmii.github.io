@@ -119,7 +119,7 @@ class BPETokenizer:
         self.id_to_token = {i: tok for tok, i in self.vocab.items()}
 ```
 
-Counting each distinct word once, weighted by its count, is what makes this fast on real data: " the" appears billions of times, but its pairs are counted once.
+Why count the words first (step 1)? A real corpus has billions of words but only a few million different ones. If "the" appears a billion times, each round counts its pairs once and adds a billion (`pairs[("t", "h")] += 1_000_000_000`), instead of counting them a billion times. Same result, far less work. It's exactly what the worked example does with `hug ×10`.
 
 The key result is `self.merges`, an **ordered list of merges**: that list *is* the tokenizer. The vocab alone isn't enough to encode, because the same word can be cut in several ways from the same pieces: "hugs" could be `hug + s`, `h + ug + s` or `h + u + g + s`. Replaying the merges in the order they were learned (they build on each other: `h ug → hug` needs `ug` first) always reproduces the cut made in training, so the model always sees the same pieces for the same text.
 
