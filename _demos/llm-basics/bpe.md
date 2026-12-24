@@ -132,16 +132,7 @@ To cut new text, **replay the merges in the order they were learned**:
 2. Go through the merges in training order, and apply each one everywhere in the word.
 3. Look up the id of each token. Put a space token between words.
 
-With the three merges from the example (1: `u g → ug`, 2: `u n → un`, 3: `h ug → hug`), encoding **"hugs"**:
-
-| Merge (in order) | Tokens after it |
-| --- | --- |
-| start | `h u g s` |
-| 1: `u g → ug` | `h ug s` |
-| 2: `u n → un` | `h ug s` (no `u n` here) |
-| 3: `h ug → hug` | `hug s` |
-
-Result: `hug + s`, so ids `[11, 7]`. A word never seen in training works the same way: "hun" → `h u n` → `h un` (merge 2), so `h + un`.
+The diagram above shows it on "hugs", and on "hun", a word never seen in training that still gets known pieces.
 
 ```python
 def encode(text, merges, vocab):
