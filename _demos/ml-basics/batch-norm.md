@@ -4,17 +4,47 @@ date: 2026-12-21
 description: Normalise each feature over the batch, then let the network rescale it. Train vs eval, from scratch to match PyTorch, and why LLMs use LayerNorm instead.
 ---
 
-## The idea
+## Start with something familiar
 
-Activations can drift to very different scales from layer to layer, which makes training slow and touchy. **Batch norm** gives each feature mean 0 and variance 1 over the batch, then lets the network choose its own scale and shift.
+You may have already **standardised your data** before training: for each feature, subtract the mean and divide by the standard deviation. Say you predict house prices from the number of rooms (1 to 8) and the surface in cm² (up to millions). Without standardising:
 
-For one feature, over a batch of $$N$$ examples:
+- **One feature dominates**: the surface drowns out the rooms, just because of its unit.
+- **Training is unstable**: the gradient is huge for one weight and tiny for the other, so no single learning rate suits both.
+
+But this only fixes the *input* of the network. After the first layer, the numbers have been multiplied by weights, and those weights change at every training step. The scales can drift apart again, and the imbalance can grow from layer to layer, until activations and gradients explode or vanish.
+
+**Batch norm applies the same idea inside the network**: it standardises the outputs of a layer, before they go into the next one.
+
+![Standardising happens once on the data, batch norm happens inside the network at every step](/assets/images/ml-basics/batch-norm/where.svg)
+<p class="caption">Batch norm usually sits between the linear layer and the activation, as in the original paper. After the activation also works.</p>
+
+Two differences with preprocessing:
+
+- The mean and std can't be computed once and for all, since the weights keep changing. So they're recomputed on **each batch**, hence the name.
+- The network can then **rescale** the result, with two learned numbers per feature.
+
+## The formula, step by step
+
+Take one feature (the output of one neuron) for a batch of $$N = 4$$ examples: $$x = [2, 4, 6, 8]$$.
+
+**0. Measure** the mean and the variance over the batch. Here $$\mu = 5$$ and $$\sigma^2 = 5$$, so $$\sigma \approx 2.24$$.
 
 $$\mu = \frac{1}{N}\sum_i x_i, \qquad \sigma^2 = \frac{1}{N}\sum_i (x_i - \mu)^2$$
 
-$$\hat{x}_i = \frac{x_i - \mu}{\sqrt{\sigma^2 + \epsilon}}, \qquad y_i = \gamma\, \hat{x}_i + \beta$$
+**1 and 2. Centre and scale**: subtract the mean, divide by the std. The result has mean 0 and std 1. $$\epsilon$$ is a tiny number that avoids dividing by 0.
 
-$$\gamma$$ and $$\beta$$ are learned, one pair per feature. $$\epsilon$$ avoids dividing by 0.
+$$\hat{x}_i = \frac{x_i - \mu}{\sqrt{\sigma^2 + \epsilon}}$$
+
+**3. Rescale** with $$\gamma$$ and $$\beta$$, which are learned like any other weight. They start at 1 and 0, so at first this step changes nothing.
+
+$$y_i = \gamma\, \hat{x}_i + \beta$$
+
+![The four values after each step, on a number line](/assets/images/ml-basics/batch-norm/steps.svg)
+<p class="caption">The order and the relative spacing never change, only the position and the spread.</p>
+
+**Doesn't step 3 undo step 2?** It can, if that's what works best, but the scale is now set differently. Before, it was a side effect of all the earlier weights. Now it's set by two numbers: the output has mean $$\beta$$ and std $$\gamma$$ (in size), whatever the earlier layers do. If the batch became [20, 40, 60, 80], $$y$$ would be the same.
+
+**With several features**, do this separately for each one, so for each column:
 
 ![Batch norm normalises each column of the batch](/assets/images/ml-basics/batch-norm/batch-norm.svg)
 <p class="caption">4 examples, 3 features (γ = 1, β = 0). Features 1 and 2 were 50× apart in scale; after batch norm they're identical.</p>
@@ -82,16 +112,76 @@ For images, `nn.BatchNorm2d(C)` averages over the batch **and** all pixels: `x.m
 
 It allows larger learning rates and makes training less sensitive to the initialisation. *Why* is still debated: the [original paper](https://arxiv.org/abs/1502.03167) (2015) said it reduces "internal covariate shift" (each layer's inputs moving during training), but [later work](https://arxiv.org/abs/1805.11604) (2018) found that it mostly makes the loss surface smoother. The noise from random batches also regularises a little.
 
-## Batch norm vs layer norm
+## Batch norm vs layer norm vs RMSNorm
 
-| | batch norm | layer norm |
-| --- | --- | --- |
-| averages over | the batch, per feature | the features, per example |
-| depends on other examples | yes, in training | no |
-| train and eval differ | yes | no |
-| typical use | CNNs | transformers |
+| | batch norm | layer norm | RMSNorm |
+| --- | --- | --- | --- |
+| averages over | the batch, per feature (columns) | the features, per example (rows) | the features, per example (rows) |
+| subtracts the mean | yes | yes | no |
+| learned | $$\gamma$$, $$\beta$$ | $$\gamma$$, $$\beta$$ | $$\gamma$$ |
+| depends on other examples | yes, in training | no | no |
+| train and eval differ | yes | no | no |
+| typical use | CNNs | BERT, GPT-2 | Llama, Mistral |
 
-LLMs use layer norm (or its cheaper cousin RMSNorm) because sequences have different lengths, batches can be tiny, and generation often runs one sequence at a time.
+### The three in code
+
+Batch norm is shown in training mode only; the class above adds the running averages.
+
+```python
+import torch
+import torch.nn.functional as F
+
+def batch_norm(x, gamma, beta, eps=1e-5):              # x: (N, d)
+    mean = x.mean(dim=0, keepdim=True)                 # (1, d): one per feature
+    var = x.var(dim=0, keepdim=True, unbiased=False)
+    x_norm = (x - mean) / torch.sqrt(var + eps)
+    return gamma * x_norm + beta
+
+def layer_norm(x, gamma, beta, eps=1e-5):              # x: (..., d)
+    mean = x.mean(dim=-1, keepdim=True)                # (..., 1): one per row
+    var = x.var(dim=-1, keepdim=True, unbiased=False)
+    x_norm = (x - mean) / torch.sqrt(var + eps)
+    return gamma * x_norm + beta
+
+def rms_norm(x, gamma, eps=1e-6):                      # x: (..., d)
+    rms = torch.sqrt(x.pow(2).mean(dim=-1, keepdim=True) + eps)
+    return gamma * x / rms                             # no mean, no beta
+
+# check against PyTorch
+x = torch.randn(4, 8)
+gamma, beta = torch.ones(8), torch.zeros(8)
+
+bn_ref = F.batch_norm(x, None, None, gamma, beta, training=True)
+ln_ref = F.layer_norm(x, [8], gamma, beta)
+rms_ref = F.rms_norm(x, [8], gamma, eps=1e-6)
+
+torch.allclose(batch_norm(x, gamma, beta), bn_ref, atol=1e-4)   # True
+torch.allclose(layer_norm(x, gamma, beta), ln_ref, atol=1e-4)   # True
+torch.allclose(rms_norm(x, gamma), rms_ref, atol=1e-4)          # True
+```
+
+**The line to understand:** batch norm and layer norm are the same code except for `dim`. `dim=0` goes down the columns, `dim=-1` goes along the rows. [RMSNorm](https://arxiv.org/abs/1910.07467) is layer norm without the mean: a bit cheaper, and it works about as well in practice.
+
+### Why transformers normalise rows, not columns
+
+For one sequence, the input is a table with one **row per token** and one **column per embedding dimension**:
+
+```
+         dim 1   dim 2   dim 3   dim 4
+"the"     0.2    -1.0     0.5     0.3
+"cat"     1.1     0.4    -0.7     0.9     <- layer norm: "cat" uses only this row
+"sat"    -0.3     0.8     0.1    -1.2
+           ^
+           batch norm: mixes all the tokens, in every sequence of the batch
+```
+
+Along a row, each token is normalised using only its own numbers. Down a column, its result would depend on the other tokens, which causes trouble:
+
+- **Leaking the future**: in training, a column's mean includes later tokens. "the" would carry information about "sat", which the model is supposed to predict.
+- **Padding**: sequences have different lengths, so short ones are filled with dummy tokens that would pollute the statistics.
+- **Generation**: tokens come one at a time, often for a single sequence, so there's hardly a column to average over. You'd rely on running averages from training, which may not match.
+
+Rows have none of these problems: a token always has all of its $$d$$ numbers, whatever the batch size or sequence length.
 
 ## In one sentence
 
