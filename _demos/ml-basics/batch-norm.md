@@ -9,19 +9,27 @@ description: Normalise each feature over the batch, then let the network rescale
 You may have already **standardised your data** before training: for each feature, subtract the mean and divide by the standard deviation. Say you predict house prices from the number of rooms (1 to 8) and the surface in cm² (up to millions). Without standardising:
 
 - **One feature dominates**: the surface drowns out the rooms, just because of its unit.
-- **Training is unstable**: the gradient is huge for one weight and tiny for the other, so no single learning rate suits both.
+- **Training is unstable**: the gradient of a weight grows with the size of its input. So the weight of the surface gets huge gradients and the weight of the rooms tiny ones. A learning rate small enough for the first is far too small for the second.
+
+![Raw features give a stretched loss where gradient descent zig-zags; standardised features give a round loss](/assets/images/ml-basics/batch-norm/scales.svg)
+<p class="caption">Top: the two feature ranges, to scale. Bottom: the loss as a function of the two weights, and 8 steps of gradient descent. With raw features, the loss is a narrow valley. The learning rate must stay small enough not to overshoot across it, so progress along it is slow. After standardising, the loss is round and every direction moves at the same pace.</p>
+
+(Standardising means mean 0 and std 1. It's sometimes called normalising, which can also mean squashing into [0, 1]. Batch norm does the first.)
 
 But this only fixes the *input* of the network. After the first layer, the numbers have been multiplied by weights, and those weights change at every training step. The scales can drift apart again, and the imbalance can grow from layer to layer, until activations and gradients explode or vanish.
 
-**Batch norm applies the same idea inside the network**: it standardises the outputs of a layer, before they go into the next one.
+**Batch norm applies the same idea inside the network**: instead of standardising once, at the input, it standardises the outputs of every layer, before they go into the next one.
 
-![Standardising happens once on the data, batch norm happens inside the network at every step](/assets/images/ml-basics/batch-norm/where.svg)
-<p class="caption">Batch norm usually sits between the linear layer and the activation, as in the original paper. After the activation also works.</p>
+![Without batch norm, neuron outputs drift apart with depth; with batch norm between every layer, they stay on the same scale](/assets/images/ml-basics/batch-norm/every-layer.svg)
+<p class="caption">Circle size = typical size of a neuron's output. With only the input standardised, some neurons blow up and others die out as you go deeper. Batch norm resets the scale before every layer.</p>
 
 Two differences with preprocessing:
 
 - The mean and std can't be computed once and for all, since the weights keep changing. So they're recomputed on **each batch**, hence the name.
-- The network can then **rescale** the result, with two learned numbers per feature.
+- The network then **rescales** the result, with two numbers per feature, $$\gamma$$ (scale) and $$\beta$$ (shift). They're **learned** by gradient descent, like the weights, not hyperparameters you pick: the network finds the scale that works best for each layer.
+
+![Standardising happens once on the data, batch norm happens inside the network at every step](/assets/images/ml-basics/batch-norm/where.svg)
+<p class="caption">Zoom on one layer: batch norm usually sits between the linear layer and the activation, as in the original paper. After the activation also works.</p>
 
 ## The formula, step by step
 
@@ -110,7 +118,7 @@ For images, `nn.BatchNorm2d(C)` averages over the batch **and** all pixels: `x.m
 
 ## Why it helps
 
-It allows larger learning rates and makes training less sensitive to the initialisation. *Why* is still debated: the [original paper](https://arxiv.org/abs/1502.03167) (2015) said it reduces "internal covariate shift" (each layer's inputs moving during training), but [later work](https://arxiv.org/abs/1805.11604) (2018) found that it mostly makes the loss surface smoother. The noise from random batches also regularises a little.
+It allows larger learning rates and makes training less sensitive to the initialisation. Each step costs a bit more (extra computations per layer), but far fewer steps are needed, so it usually reaches the same accuracy sooner. *Why* is still debated: the [original paper](https://arxiv.org/abs/1502.03167) (2015) said it reduces "internal covariate shift" (each layer's inputs moving during training), but [later work](https://arxiv.org/abs/1805.11604) (2018) found that it mostly makes the loss surface smoother. The noise from random batches also regularises a little.
 
 ## Batch norm vs layer norm vs RMSNorm
 

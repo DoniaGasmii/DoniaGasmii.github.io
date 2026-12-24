@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 452" width="700" height="452" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="700" height="452" fill="#fff"/>
+<text x="175.0" y="26.0" font-size="14" fill="#222" text-anchor="middle" font-weight="600">raw features</text>
+<text x="30.0" y="64.0" font-size="12" fill="#222" text-anchor="start" font-weight="normal">rooms</text>
+<text x="30.0" y="104.0" font-size="12" fill="#222" text-anchor="start" font-weight="normal">surface</text>
+<circle cx="100.0" cy="60.0" r="3" fill="#fde9c4" stroke="#999"/>
+<text x="110.0" y="64.0" font-size="11" fill="#8a8a8a" text-anchor="start" font-weight="normal">1 to 8</text>
+<line x1="100.0" y1="100.0" x2="320.0" y2="100.0" stroke="#999" stroke-width="3"/>
+<text x="100.0" y="117.0" font-size="10.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">0</text>
+<text x="320.0" y="117.0" font-size="10.5" fill="#8a8a8a" text-anchor="end" font-weight="normal">3,000,000 cm²</text>
+<defs><clipPath id="clip0"><rect x="20" y="150" width="310" height="224"/></clipPath></defs><g clip-path="url(#clip0)">
+<ellipse cx="175" cy="262" rx="21.0" ry="5.4" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="175" cy="262" rx="42.0" ry="10.8" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="175" cy="262" rx="63.0" ry="16.3" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="175" cy="262" rx="84.0" ry="21.7" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="175" cy="262" rx="105.0" ry="27.1" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="175" cy="262" rx="126.0" ry="32.5" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="175" cy="262" rx="147.0" ry="38.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+</g>
+<circle cx="175.0" cy="262.0" r="4" fill="#cdeedf" stroke="#999"/>
+<polyline points="78.4,234.7 90.5,285.9 101.0,241.1 110.3,280.3 118.4,246.0 125.5,276.0 131.6,249.7 137.1,272.7 141.8,252.6" fill="none" stroke="#d0577e" stroke-width="1.6"/>
+<circle cx="78.4" cy="234.7" r="4" fill="#d0577e"/>
+<circle cx="90.5" cy="285.9" r="2.6" fill="#d0577e"/>
+<circle cx="101.0" cy="241.1" r="2.6" fill="#d0577e"/>
+<circle cx="110.3" cy="280.3" r="2.6" fill="#d0577e"/>
+<circle cx="118.4" cy="246.0" r="2.6" fill="#d0577e"/>
+<circle cx="125.5" cy="276.0" r="2.6" fill="#d0577e"/>
+<circle cx="131.6" cy="249.7" r="2.6" fill="#d0577e"/>
+<circle cx="137.1" cy="272.7" r="2.6" fill="#d0577e"/>
+<circle cx="141.8" cy="252.6" r="2.6" fill="#d0577e"/>
+<text x="78.4" y="225.7" font-size="10.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">start</text>
+<text x="175.0" y="390.0" font-size="11" fill="#8a8a8a" text-anchor="middle" font-weight="normal">weight of rooms →</text>
+<text x="26.0" y="262.0" font-size="11" fill="#8a8a8a" text-anchor="middle" font-weight="normal" transform="rotate(-90 26.0 262.0)">weight of surface →</text>
+<text x="175.0" y="418.0" font-size="12" fill="#222" text-anchor="middle" font-weight="normal">8 steps: zig-zags across the valley,</text>
+<text x="175.0" y="434.0" font-size="12" fill="#222" text-anchor="middle" font-weight="normal">crawls along it</text>
+<text x="525.0" y="26.0" font-size="14" fill="#222" text-anchor="middle" font-weight="600">standardised</text>
+<text x="380.0" y="64.0" font-size="12" fill="#222" text-anchor="start" font-weight="normal">rooms</text>
+<text x="380.0" y="104.0" font-size="12" fill="#222" text-anchor="start" font-weight="normal">surface</text>
+<line x1="450.0" y1="60.0" x2="670.0" y2="60.0" stroke="#999" stroke-width="3"/>
+<text x="450.0" y="77.0" font-size="10.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">−2</text>
+<text x="670.0" y="77.0" font-size="10.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">2</text>
+<line x1="450.0" y1="100.0" x2="670.0" y2="100.0" stroke="#999" stroke-width="3"/>
+<text x="450.0" y="117.0" font-size="10.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">−2</text>
+<text x="670.0" y="117.0" font-size="10.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">2</text>
+<defs><clipPath id="clip1"><rect x="370" y="150" width="310" height="224"/></clipPath></defs><g clip-path="url(#clip1)">
+<ellipse cx="525" cy="262" rx="21.0" ry="21.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="525" cy="262" rx="42.0" ry="42.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="525" cy="262" rx="63.0" ry="63.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="525" cy="262" rx="84.0" ry="84.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="525" cy="262" rx="105.0" ry="105.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="525" cy="262" rx="126.0" ry="126.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+<ellipse cx="525" cy="262" rx="147.0" ry="147.0" fill="none" stroke="#ddd" stroke-width="1.2"/>
+</g>
+<circle cx="525.0" cy="262.0" r="4" fill="#cdeedf" stroke="#999"/>
+<polyline points="428.4,234.7 476.7,248.3 500.9,255.2 512.9,258.6 519.0,260.3 522.0,261.1 523.5,261.6 524.2,261.8 524.6,261.9" fill="none" stroke="#d0577e" stroke-width="1.6"/>
+<circle cx="428.4" cy="234.7" r="4" fill="#d0577e"/>
+<circle cx="476.7" cy="248.3" r="2.6" fill="#d0577e"/>
+<circle cx="500.9" cy="255.2" r="2.6" fill="#d0577e"/>
+<circle cx="512.9" cy="258.6" r="2.6" fill="#d0577e"/>
+<circle cx="519.0" cy="260.3" r="2.6" fill="#d0577e"/>
+<circle cx="522.0" cy="261.1" r="2.6" fill="#d0577e"/>
+<circle cx="523.5" cy="261.6" r="2.6" fill="#d0577e"/>
+<circle cx="524.2" cy="261.8" r="2.6" fill="#d0577e"/>
+<circle cx="524.6" cy="261.9" r="2.6" fill="#d0577e"/>
+<text x="428.4" y="225.7" font-size="10.5" fill="#8a8a8a" text-anchor="middle" font-weight="normal">start</text>
+<text x="525.0" y="390.0" font-size="11" fill="#8a8a8a" text-anchor="middle" font-weight="normal">weight of rooms →</text>
+<text x="376.0" y="262.0" font-size="11" fill="#8a8a8a" text-anchor="middle" font-weight="normal" transform="rotate(-90 376.0 262.0)">weight of surface →</text>
+<text x="525.0" y="418.0" font-size="12" fill="#222" text-anchor="middle" font-weight="normal">8 steps: straight to the minimum,</text>
+<text x="525.0" y="434.0" font-size="12" fill="#222" text-anchor="middle" font-weight="normal">a bigger learning rate is safe</text>
+<line x1="350.0" y1="14.0" x2="350.0" y2="440.0" stroke="#eee" stroke-width="1.5"/>
+</svg>
