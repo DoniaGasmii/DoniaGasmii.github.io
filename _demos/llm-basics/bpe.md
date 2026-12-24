@@ -106,7 +106,7 @@ def train_bpe(text, num_merges):
 
 Counting each distinct word once, weighted by its count, is what makes this fast on real data: " the" appears billions of times, but its pairs are counted once.
 
-The output is an **ordered list of merges**. That list *is* the tokenizer. Why return the merges and not the vocab? Because the same text can often be cut in several ways with the same pieces: "hugs" could be `hug + s` or `h + ug + s` or `h + u + g + s`. Replaying the merges in order always gives the split the model saw in training.
+The output is an **ordered list of merges**, and that list *is* the tokenizer. Why not just keep the vocab? Because the same word can be cut in several ways from the same pieces: "hugs" could be `hug + s`, `h + ug + s` or `h + u + g + s`. Replaying the merges in the order they were learned (they build on each other: `h ug → hug` needs `ug` first) always reproduces the cut made in training, so the model always sees the same pieces for the same text.
 
 The model still needs numbers, so we give every token an id: the characters seen in training, then one new token per merge (plus a space and an "unknown" token, used below).
 
@@ -142,8 +142,6 @@ With the three merges from the example (1: `u g → ug`, 2: `u n → un`, 3: `h 
 | 3: `h ug → hug` | `hug s` |
 
 Result: `hug + s`, so ids `[11, 7]`. A word never seen in training works the same way: "hun" → `h u n` → `h un` (merge 2), so `h + un`.
-
-Why the training order? Merges build on each other: `h ug → hug` only makes sense after `ug` exists. Replaying them in order cuts the text exactly the way training did, so the model always sees the same pieces for the same text.
 
 ```python
 def encode(text, merges, vocab):
