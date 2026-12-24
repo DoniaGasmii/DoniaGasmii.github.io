@@ -169,7 +169,7 @@ Putting it together, on the corpus from the worked example:
 # Demo
 corpus = "hug " * 10 + "pug " * 5 + "pun " * 12 + "bun " * 4 + "hugs " * 5
 tok = BPETokenizer()
-tok.train(corpus, num_merges=3)
+tok.train(corpus, num_merges=3)     # 3 merges = 3 new tokens (GPT-2 learned 50,000)
 print(tok.merges)                   # [('u', 'g'), ('u', 'n'), ('h', 'ug')]
 
 ids = tok.encode("hun bug")
