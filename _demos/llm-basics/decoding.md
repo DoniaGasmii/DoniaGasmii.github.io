@@ -6,7 +6,7 @@ description: Greedy, temperature, top-k, top-p and beam search. Same model, very
 
 *Part of [How LLMs work](/demos/how-llms-work/).*
 
-The model gives you a probability distribution over the next token. **Decoding** is how you pick from it. Same weights, very different text: **greedy** (always take the most likely token) is predictable but tends to repeat itself, **pure sampling** (draw the next token at random from the full distribution, rare tokens included) is diverse but can drift into nonsense, and everything else is a compromise between the two. Keep this split in mind: **the distribution $$\pi_\theta$$** is the model, **the procedure** that picks from it is a choice you make at inference time.
+The model gives you a probability distribution over the next token. **Decoding** is how you pick from it. Given the same weights, different decoding choices give very different text: **greedy** (always take the most likely token) is predictable but tends to repeat itself, **pure sampling** (draw the next token at random from the full distribution, rare tokens included) is diverse but can drift into nonsense, and everything else is a compromise between the two. Keep this split in mind: **the distribution $$\pi_\theta$$** is the model, **the procedure** that picks from it is a choice you make at inference time.
 
 ![The model gives a distribution; decoding picks from it](/assets/images/llm-basics/decoding/model-vs-decoding.svg)
 
@@ -17,14 +17,34 @@ $$y_t = \arg\max_v P_\theta(v \mid y_{<t})$$
 Deterministic, fast, and **myopic**: the best token now can lead to a bad sentence later. Open-ended text from greedy decoding also tends to loop ("I think that I think that I think...").
 
 ```python
+# model: list of n token ids -> logits of shape (n, vocab_size),
+# where row i scores every candidate for token i+1
 def greedy_generate(model, ids, max_new_tokens, eos_id):
+    ids = list(ids)                      # copy, so the caller's list is left alone
     for _ in range(max_new_tokens):
-        logits = model(ids)[-1]          # last position predicts the next token
-        nxt = int(logits.argmax())
-        ids = ids + [nxt]
+        logits = model(ids)[-1]          # last row = guess for the token after the end
+        nxt = int(logits.argmax())       # argmax gives a 0-d tensor; int() makes it a plain id
+        ids.append(nxt)
         if nxt == eos_id:
             break
-    return ids                           # recomputes everything each step: see KV cache
+    return ids
+```
+
+Why only the last row? A causal LM is trained so that row $$i$$ predicts token $$i+1$$, for every position at once (that's how one sentence gives $$n$$ training examples). At inference the earlier rows only re-predict tokens we already have, so we throw them away.
+
+That also shows the waste: every step reruns the model on the whole sequence to use one row. Real implementations keep a [KV cache](/demos/attention/#the-kv-cache): run the prompt once, then feed only the newest token, reading past keys and values from the cache. The loop barely changes (the model's interface does: it now takes and returns the cache):
+
+```python
+def greedy_generate_cached(model, ids, max_new_tokens, eos_id):
+    ids = list(ids)
+    logits, cache = model(ids, cache=None)           # whole prompt once: fills the cache
+    for _ in range(max_new_tokens):
+        nxt = int(logits[-1].argmax())
+        ids.append(nxt)
+        if nxt == eos_id:
+            break
+        logits, cache = model([nxt], cache=cache)    # only the new token
+    return ids
 ```
 
 ## Temperature: sharpen or flatten
@@ -54,29 +74,31 @@ Sampling from the full distribution means occasionally picking one of the thousa
 import torch
 
 def sample_top_k_top_p(logits, top_k=0, top_p=1.0, temperature=1.0):
+    # logits: 1-D tensor, one score per token, index = token id
     # tiny T instead of 0, which acts like greedy. Or, to be explicit:
     #   if temperature == 0:
     #       return int(logits.argmax())
-    logits = logits / max(temperature, 1e-8)
+    logits = logits / max(temperature, 1e-8)        # a new tensor: the caller's logits stay untouched
     if top_k > 0:
         top_k_val = logits.topk(top_k).values[-1]     # k-th largest logit
         logits[logits < top_k_val] = float('-inf')    # drop the rest
     if top_p < 1.0:
+        # sorted_idx[j] = token id of the j-th most likely token
         sorted_logits, sorted_idx = torch.sort(logits, descending=True)
-        probs = torch.softmax(sorted_logits, dim=-1)
+        probs = torch.softmax(sorted_logits, dim=-1)  # dim=-1: along the last axis (the vocabulary)
         cumsum = torch.cumsum(probs, dim=-1)          # running total
         mask = (cumsum - probs) > top_p               # tokens BEFORE already reach p
-        sorted_logits[mask] = float('-inf')
-        # back to the original token order
-        logits = torch.empty_like(logits).scatter_(0, sorted_idx, sorted_logits)
+        logits[sorted_idx[mask]] = float('-inf')      # sorted positions -> token ids
     probs = torch.softmax(logits, dim=-1)
-    return torch.multinomial(probs, 1).item()
+    return torch.multinomial(probs, 1).item()        # draw index i with probability probs[i]
 
 # Demo
 logits = torch.tensor([1.0, 5.0, 2.0, 0.5])
-print('top_k=1:', sample_top_k_top_p(logits.clone(), top_k=1))
-print('top_p=0.5:', sample_top_k_top_p(logits.clone(), top_p=0.5))
+print('top_k=1:', sample_top_k_top_p(logits, top_k=1))     # top_k=1: 1
+print('top_p=0.5:', sample_top_k_top_p(logits, top_p=0.5))  # top_p=0.5: 1 (token 1 alone has 93%)
 ```
+
+**Why `cumsum - probs`?** A token is needed only if the tokens ranked above it don't reach $$p$$ yet. `cumsum - probs` is exactly the probability of the tokens *before* each one. With probabilities 0.6, 0.3, 0.1 and $$p = 0.5$$: `cumsum` is 0.6, 0.9, 1.0, so "before" is 0, 0.6, 0.9, and the mask drops the last two. The tempting `cumsum > p` would drop all three, including the token that gets us past $$p$$.
 
 ## Beam search: keep several candidates alive
 
