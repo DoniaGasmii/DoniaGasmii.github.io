@@ -32,6 +32,11 @@
     {left: '\\[', right: '\\]', display: true},
     {left: '\\(', right: '\\)', display: false},
     {left: '$$', right: '$$', display: true}]});"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('{{ "/sw.js" | relative_url }}'));
+}
+</script>
 {% if site.goatcounter != "" %}
 <script data-goatcounter="https://{{ site.goatcounter }}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 {% endif %}
