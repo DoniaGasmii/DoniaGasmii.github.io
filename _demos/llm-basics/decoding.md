@@ -30,7 +30,7 @@ def greedy_generate(model, ids, max_new_tokens, eos_id):
     return ids
 ```
 
-Why only the last row? A causal LM is trained so that row $$i$$ predicts token $$i+1$$, for every position at once (that's how one sentence gives $$n$$ training examples). At inference the earlier rows only re-predict tokens we already have, so we throw them away.
+Why only the last row? A causal LM is trained so that row $$i$$ predicts token $$i+1$$, for every position at once (that's how one sentence gives $$n$$ training examples). At inference the earlier rows only re-predict tokens we already have, so we throw them away. Why compute them at all? The cheap last step (turning hidden states into logits) can be skipped for them, and real inference code does skip it. The expensive part can't: at every layer, the last token attends to the keys and values of all earlier tokens, so their hidden states have to be computed too.
 
 That also shows the waste: every step reruns the model on the whole sequence to use one row. Real implementations keep a [KV cache](/demos/attention/#the-kv-cache): run the prompt once, then feed only the newest token, reading past keys and values from the cache. The loop barely changes (the model's interface does: it now takes and returns the cache):
 
